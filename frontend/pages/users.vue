@@ -9,17 +9,17 @@
 
     <UCard>
       <UTable :rows="users" :columns="columns">
-        <template #cell-role="{ row }">
+        <template #role-data="{ row }">
           <UBadge :color="getRoleColor(row.role)" variant="solid">
             {{ getRoleLabel(row.role) }}
           </UBadge>
         </template>
-        <template #cell-status="{ row }">
+        <template #status-data="{ row }">
           <UBadge :variant="row.status === 1 ? 'solid' : 'outline'" :color="row.status === 1 ? 'green' : 'gray'">
             {{ row.status === 1 ? '启用' : '禁用' }}
           </UBadge>
         </template>
-        <template #cell-op="{ row }">
+        <template #actions-data="{ row }">
           <div class="flex space-x-2">
             <UButton size="sm" variant="ghost" @click="openModal(row)">
               编辑
@@ -129,7 +129,7 @@ const columns = [
   { key: 'role', label: '角色' },
   { key: 'status', label: '状态' },
   { key: 'createdAt', label: '创建时间' },
-  { key: 'op', label: '操作' }
+  { key: 'actions', label: '操作' }
 ]
 
 const getRoleLabel = (role: UserRole) => {

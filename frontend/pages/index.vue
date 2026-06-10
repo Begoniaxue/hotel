@@ -92,7 +92,7 @@
         <h3 class="font-semibold">近期预订</h3>
       </template>
       <UTable :rows="recentBookings" :columns="bookingColumns">
-        <template #cell-status="{ row }">
+        <template #status-data="{ row }">
           <UBadge :variant="getBookingBadgeVariant(row.status)">
             {{ getBookingStatusLabel(row.status) }}
           </UBadge>

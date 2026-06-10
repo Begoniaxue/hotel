@@ -21,23 +21,23 @@
 
     <UCard>
       <UTable :rows="filteredTasks" :columns="columns">
-        <template #cell-roomInfo="{ row }">
+        <template #room-data="{ row }">
           <span>{{ row.room?.roomNo || '-' }}</span>
         </template>
-        <template #cell-cleanerInfo="{ row }">
+        <template #cleaner-data="{ row }">
           <span>{{ row.cleaner?.name || '未分配' }}</span>
         </template>
-        <template #cell-priority="{ row }">
+        <template #priority-data="{ row }">
           <UBadge :color="getPriorityColor(row.priority)" variant="solid">
             {{ getPriorityLabel(row.priority) }}
           </UBadge>
         </template>
-        <template #cell-status="{ row }">
+        <template #status-data="{ row }">
           <UBadge :class="getStatusClass(row.status)">
             {{ getStatusLabel(row.status) }}
           </UBadge>
         </template>
-        <template #cell-op="{ row }">
+        <template #actions-data="{ row }">
           <div class="flex space-x-2">
             <UButton
               v-if="canAssign && row.status === 'PENDING'"
@@ -167,14 +167,14 @@ const priorityOptions = [
 
 const columns = [
   { key: 'taskNo', label: '任务编号' },
-  { key: 'roomInfo', label: '房间' },
+  { key: 'room', label: '房间' },
   { key: 'taskType', label: '类型' },
-  { key: 'cleanerInfo', label: '保洁员' },
+  { key: 'cleaner', label: '保洁员' },
   { key: 'priority', label: '优先级' },
   { key: 'status', label: '状态' },
   { key: 'assignedAt', label: '派发时间' },
   { key: 'remark', label: '备注' },
-  { key: 'op', label: '操作' }
+  { key: 'actions', label: '操作' }
 ]
 
 const roomOptions = computed(() => 
