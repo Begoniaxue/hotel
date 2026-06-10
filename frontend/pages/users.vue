@@ -44,31 +44,37 @@
     </UCard>
 
     <UModal v-model="modalOpen" :title="editingUser ? '编辑用户' : '新增用户'">
-      <UForm ref="formRef" :state="formState" :schema="schema" @submit="handleSubmit">
+      <form @submit.prevent="handleSubmit">
         <div class="space-y-4">
-          <UFormGroup label="用户名" name="username">
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">用户名</label>
             <UInput v-model="formState.username" placeholder="请输入用户名" :disabled="!!editingUser" />
-          </UFormGroup>
+          </div>
 
-          <UFormGroup v-if="!editingUser" label="密码" name="password">
+          <div v-if="!editingUser">
+            <label class="block text-sm font-medium text-gray-700 mb-1">密码</label>
             <UInput v-model="formState.password" type="password" placeholder="请输入密码" />
-          </UFormGroup>
+          </div>
 
-          <UFormGroup label="姓名" name="name">
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">姓名</label>
             <UInput v-model="formState.name" placeholder="请输入姓名" />
-          </UFormGroup>
+          </div>
 
-          <UFormGroup label="联系电话" name="phone">
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">联系电话</label>
             <UInput v-model="formState.phone" placeholder="请输入联系电话" />
-          </UFormGroup>
+          </div>
 
-          <UFormGroup label="角色" name="role">
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">角色</label>
             <USelect v-model="formState.role" :options="roleOptions" />
-          </UFormGroup>
+          </div>
 
-          <UFormGroup label="状态" name="status">
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">状态</label>
             <USelect v-model="formState.status" :options="statusOptions" />
-          </UFormGroup>
+          </div>
         </div>
 
         <div class="flex justify-end space-x-3 mt-6">
@@ -79,7 +85,7 @@
             {{ editingUser ? '保存' : '创建' }}
           </UButton>
         </div>
-      </UForm>
+      </form>
     </UModal>
   </div>
 </template>
@@ -94,7 +100,6 @@ const users = ref<User[]>([])
 const modalOpen = ref(false)
 const editingUser = ref<User | null>(null)
 const submitting = ref(false)
-const formRef = ref()
 
 const formState = reactive({
   username: '',
@@ -104,15 +109,6 @@ const formState = reactive({
   role: 'RECEPTION' as UserRole,
   status: 1 as number
 })
-
-const schema = computed(() => ({
-  username: { required: '请输入用户名' },
-  password: editingUser.value ? {} : { required: '请输入密码', minLength: [6, '密码至少6位'] },
-  name: { required: '请输入姓名' },
-  phone: { required: '请输入联系电话' },
-  role: { required: '请选择角色' },
-  status: { required: '请选择状态' }
-}))
 
 const roleOptions = [
   { label: '管理员', value: 'ADMIN' },
@@ -182,6 +178,35 @@ const openModal = (user?: User) => {
 }
 
 const handleSubmit = async () => {
+  if (!editingUser.value && !formState.username.trim()) {
+    alert('请输入用户名')
+    return
+  }
+  if (!editingUser.value && !formState.password.trim()) {
+    alert('请输入密码')
+    return
+  }
+  if (!editingUser.value && formState.password.trim().length < 6) {
+    alert('密码至少6位')
+    return
+  }
+  if (!formState.name.trim()) {
+    alert('请输入姓名')
+    return
+  }
+  if (!formState.phone.trim()) {
+    alert('请输入联系电话')
+    return
+  }
+  if (!formState.role) {
+    alert('请选择角色')
+    return
+  }
+  if (formState.status === undefined || formState.status === null) {
+    alert('请选择状态')
+    return
+  }
+
   try {
     submitting.value = true
     if (editingUser.value) {

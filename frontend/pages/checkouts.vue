@@ -82,18 +82,21 @@
             </div>
           </div>
 
-          <UForm ref="formRef" :state="formState" :schema="schema" @submit="handleCheckout">
-            <UFormGroup label="额外费用" name="extraCharge">
+          <form @submit.prevent="handleCheckout">
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">额外费用</label>
               <UInput v-model.number="formState.extraCharge" type="number" placeholder="请输入额外费用" min="0" />
-            </UFormGroup>
+            </div>
 
-            <UFormGroup label="支付方式" name="paymentMethod">
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">支付方式</label>
               <USelect v-model="formState.paymentMethod" :options="paymentOptions" placeholder="请选择支付方式" />
-            </UFormGroup>
+            </div>
 
-            <UFormGroup label="备注" name="remark">
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">备注</label>
               <UTextarea v-model="formState.remark" placeholder="请输入备注信息" rows="2" />
-            </UFormGroup>
+            </div>
 
             <div class="flex justify-end space-x-3 pt-4">
               <UButton variant="ghost" @click="selectedCheckin = null">
@@ -103,7 +106,7 @@
                 确认退房
               </UButton>
             </div>
-          </UForm>
+          </form>
         </div>
       </UCard>
 
@@ -127,17 +130,12 @@ const api = useApi()
 const occupiedCheckins = ref<Checkin[]>([])
 const selectedCheckin = ref<Checkin | null>(null)
 const submitting = ref(false)
-const formRef = ref()
 
 const formState = reactive({
   extraCharge: 0,
   paymentMethod: 'CASH' as string,
   remark: ''
 })
-
-const schema = {
-  paymentMethod: { required: '请选择支付方式' }
-}
 
 const paymentOptions = [
   { label: '现金', value: 'CASH' },
@@ -200,6 +198,10 @@ const selectCheckin = (checkin: Checkin) => {
 
 const handleCheckout = async () => {
   if (!selectedCheckin.value) return
+  if (!formState.paymentMethod) {
+    alert('请选择支付方式')
+    return
+  }
   try {
     submitting.value = true
     const checkoutData: any = {

@@ -38,40 +38,47 @@
     </UCard>
 
     <UModal v-model="modalOpen" :title="editingRoomType ? '编辑房型' : '新增房型'">
-      <UForm ref="formRef" :state="formState" :schema="schema" @submit="handleSubmit">
+      <form @submit.prevent="handleSubmit">
         <div class="space-y-4">
-          <UFormGroup label="房型名称" name="name">
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">房型名称</label>
             <UInput v-model="formState.name" placeholder="请输入房型名称" />
-          </UFormGroup>
+          </div>
 
-          <UFormGroup label="价格" name="price">
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">价格</label>
             <UInput v-model.number="formState.price" type="number" placeholder="请输入价格" />
-          </UFormGroup>
+          </div>
 
-          <UFormGroup label="床型" name="bedType">
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">床型</label>
             <USelect v-model="formState.bedType" :options="bedTypeOptions" placeholder="请选择床型" />
-          </UFormGroup>
+          </div>
 
-          <UFormGroup label="容纳人数" name="capacity">
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">容纳人数</label>
             <UInput v-model.number="formState.capacity" type="number" placeholder="请输入容纳人数" />
-          </UFormGroup>
+          </div>
 
-          <UFormGroup label="描述" name="description">
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">描述</label>
             <UTextarea v-model="formState.description" placeholder="请输入房型描述" rows="3" />
-          </UFormGroup>
+          </div>
 
-          <UFormGroup label="图片" name="images">
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">图片</label>
             <div class="space-y-2">
               <input type="file" accept="image/*" @change="handleImageUpload" class="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-primary-50 file:text-primary-700 hover:file:bg-primary-100" />
               <div v-if="formState.imageList && formState.imageList.length > 0" class="flex flex-wrap gap-2">
                 <img v-for="(img, idx) in formState.imageList" :key="idx" :src="img" class="w-20 h-16 object-cover rounded" />
               </div>
             </div>
-          </UFormGroup>
+          </div>
 
-          <UFormGroup label="状态" name="status">
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">状态</label>
             <USelect v-model="formState.status" :options="statusOptions" />
-          </UFormGroup>
+          </div>
         </div>
 
         <div class="flex justify-end space-x-3 mt-6">
@@ -82,7 +89,7 @@
             {{ editingRoomType ? '保存' : '创建' }}
           </UButton>
         </div>
-      </UForm>
+      </form>
     </UModal>
   </div>
 </template>
@@ -97,7 +104,6 @@ const roomTypes = ref<(RoomType & { imageList: string[] })[]>([])
 const modalOpen = ref(false)
 const editingRoomType = ref<RoomType | null>(null)
 const submitting = ref(false)
-const formRef = ref()
 
 const formState = reactive({
   name: '',
@@ -109,14 +115,6 @@ const formState = reactive({
   imageList: [] as string[],
   status: 1 as number
 })
-
-const schema = {
-  name: { required: '请输入房型名称' },
-  price: { required: '请输入价格', min: [1, '价格必须大于0'] },
-  bedType: { required: '请选择床型' },
-  capacity: { required: '请输入容纳人数', min: [1, '至少容纳1人'] },
-  status: { required: '请选择状态' }
-}
 
 const bedTypeOptions = [
   { label: '单人床', value: 'SINGLE' },
@@ -197,6 +195,27 @@ const handleImageUpload = async (event: Event) => {
 }
 
 const handleSubmit = async () => {
+  if (!formState.name) {
+    alert('请输入房型名称')
+    return
+  }
+  if (!formState.price || formState.price <= 0) {
+    alert('请输入价格，价格必须大于0')
+    return
+  }
+  if (!formState.bedType) {
+    alert('请选择床型')
+    return
+  }
+  if (!formState.capacity || formState.capacity < 1) {
+    alert('请输入容纳人数，至少容纳1人')
+    return
+  }
+  if (formState.status === undefined || formState.status === null) {
+    alert('请选择状态')
+    return
+  }
+
   try {
     submitting.value = true
     const submitData = {

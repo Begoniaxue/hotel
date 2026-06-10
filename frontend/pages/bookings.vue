@@ -46,48 +46,57 @@
     </UCard>
 
     <UModal v-model="modalOpen" :title="editingBooking ? '预订详情' : '新增预订'">
-      <UForm ref="formRef" :state="formState" :schema="schema" @submit="handleSubmit">
+      <form @submit.prevent="handleSubmit">
         <div class="space-y-4">
-          <UFormGroup label="客人姓名" name="guestName">
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">客人姓名</label>
             <UInput v-model="formState.guestName" placeholder="请输入客人姓名" />
-          </UFormGroup>
-
-          <UFormGroup label="联系电话" name="guestPhone">
-            <UInput v-model="formState.guestPhone" placeholder="请输入联系电话" />
-          </UFormGroup>
-
-          <UFormGroup label="身份证号" name="guestIdCard">
-            <UInput v-model="formState.guestIdCard" placeholder="请输入身份证号" />
-          </UFormGroup>
-
-          <div class="grid grid-cols-2 gap-4">
-            <UFormGroup label="入住日期" name="checkinDate">
-              <UDatePicker v-model="formState.checkinDate" placeholder="选择入住日期" />
-            </UFormGroup>
-            <UFormGroup label="退房日期" name="checkoutDate">
-              <UDatePicker v-model="formState.checkoutDate" placeholder="选择退房日期" />
-            </UFormGroup>
           </div>
 
-          <UFormGroup label="选择房间" name="roomId">
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">联系电话</label>
+            <UInput v-model="formState.guestPhone" placeholder="请输入联系电话" />
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">身份证号</label>
+            <UInput v-model="formState.guestIdCard" placeholder="请输入身份证号" />
+          </div>
+
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">入住日期</label>
+              <UDatePicker v-model="formState.checkinDate" placeholder="选择入住日期" />
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">退房日期</label>
+              <UDatePicker v-model="formState.checkoutDate" placeholder="选择退房日期" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">选择房间</label>
             <USelect v-model="formState.roomId" :options="availableRoomOptions" placeholder="请选择房间" />
             <p v-if="conflictWarning" class="text-sm text-red-500 mt-1">
               ⚠️ {{ conflictWarning }}
             </p>
-          </UFormGroup>
-
-          <div class="grid grid-cols-2 gap-4">
-            <UFormGroup label="房费金额" name="totalAmount">
-              <UInput v-model.number="formState.totalAmount" type="number" placeholder="自动计算" :disabled="!!selectedRoom" />
-            </UFormGroup>
-            <UFormGroup label="押金" name="deposit">
-              <UInput v-model.number="formState.deposit" type="number" placeholder="请输入押金" />
-            </UFormGroup>
           </div>
 
-          <UFormGroup label="备注" name="remark">
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">房费金额</label>
+              <UInput v-model.number="formState.totalAmount" type="number" placeholder="自动计算" :disabled="!!selectedRoom" />
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">押金</label>
+              <UInput v-model.number="formState.deposit" type="number" placeholder="请输入押金" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">备注</label>
             <UTextarea v-model="formState.remark" placeholder="请输入备注信息" rows="2" />
-          </UFormGroup>
+          </div>
 
           <div v-if="editingBooking" class="p-4 bg-gray-50 rounded-lg space-y-2">
             <p><strong>预订编号:</strong> {{ editingBooking.bookingNo }}</p>
@@ -108,7 +117,7 @@
             创建预订
           </UButton>
         </div>
-      </UForm>
+      </form>
     </UModal>
   </div>
 </template>
@@ -127,7 +136,6 @@ const modalOpen = ref(false)
 const editingBooking = ref<Booking | null>(null)
 const submitting = ref(false)
 const conflictWarning = ref('')
-const formRef = ref()
 
 const formState = reactive({
   guestName: '',
@@ -140,17 +148,6 @@ const formState = reactive({
   deposit: 200,
   remark: ''
 })
-
-const schema = {
-  guestName: { required: '请输入客人姓名' },
-  guestPhone: { required: '请输入联系电话' },
-  guestIdCard: { required: '请输入身份证号' },
-  checkinDate: { required: '请选择入住日期' },
-  checkoutDate: { required: '请选择退房日期' },
-  roomId: { required: '请选择房间' },
-  totalAmount: { required: '请输入房费金额', min: [1, '金额必须大于0'] },
-  deposit: { required: '请输入押金', min: [0, '押金不能为负数'] }
-}
 
 const columns = [
   { key: 'bookingNo', label: '预订编号' },
@@ -272,6 +269,38 @@ const openModal = (booking?: Booking) => {
 }
 
 const handleSubmit = async () => {
+  if (!formState.guestName) {
+    alert('请输入客人姓名')
+    return
+  }
+  if (!formState.guestPhone) {
+    alert('请输入联系电话')
+    return
+  }
+  if (!formState.guestIdCard) {
+    alert('请输入身份证号')
+    return
+  }
+  if (!formState.checkinDate) {
+    alert('请选择入住日期')
+    return
+  }
+  if (!formState.checkoutDate) {
+    alert('请选择退房日期')
+    return
+  }
+  if (!formState.roomId) {
+    alert('请选择房间')
+    return
+  }
+  if (!formState.totalAmount || formState.totalAmount <= 0) {
+    alert('请输入房费金额')
+    return
+  }
+  if (formState.deposit < 0) {
+    alert('押金不能为负数')
+    return
+  }
   if (conflictWarning.value) {
     alert('该房间存在日期冲突，请调整后再提交')
     return

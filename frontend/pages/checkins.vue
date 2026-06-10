@@ -54,21 +54,24 @@
             <p><strong>押金:</strong> ¥{{ selectedBooking.deposit }}</p>
           </div>
 
-          <UForm ref="formRef" :state="formState" :schema="schema" @submit="handleCheckin">
-            <UFormGroup label="身份证号" name="guestIdCard">
+          <form @submit.prevent="handleCheckin">
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">身份证号</label>
               <UInput v-model="formState.guestIdCard" placeholder="请输入身份证号" />
-            </UFormGroup>
+            </div>
 
-            <UFormGroup label="续住天数" name="extraDays">
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">续住天数</label>
               <UInput v-model.number="formState.extraDays" type="number" placeholder="0" min="0" />
               <p v-if="formState.extraDays > 0" class="text-sm text-gray-500 mt-1">
                 增加费用: ¥{{ extraAmount }} (¥{{ pricePerDay }}/天 × {{ formState.extraDays }}天)
               </p>
-            </UFormGroup>
+            </div>
 
-            <UFormGroup label="备注" name="remark">
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">备注</label>
               <UTextarea v-model="formState.remark" placeholder="请输入备注信息" rows="2" />
-            </UFormGroup>
+            </div>
 
             <div v-if="formState.extraDays > 0" class="p-3 bg-blue-50 rounded-lg">
               <p class="text-sm">
@@ -87,7 +90,7 @@
                 确认入住
               </UButton>
             </div>
-          </UForm>
+          </form>
         </div>
       </UCard>
 
@@ -119,7 +122,7 @@
     </UCard>
 
     <UModal v-model="extendModalOpen" title="续住登记">
-      <UForm ref="extendFormRef" :state="extendFormState" :schema="extendSchema" @submit="handleExtend">
+      <form @submit.prevent="handleExtend">
         <div class="space-y-4" v-if="extendCheckin">
           <div class="p-4 bg-gray-50 rounded-lg space-y-2">
             <p><strong>房间:</strong> {{ extendCheckin.room?.roomNo }}</p>
@@ -127,13 +130,15 @@
             <p><strong>当前预计退房:</strong> {{ extendCheckin.expectedCheckout }}</p>
           </div>
 
-          <UFormGroup label="续住天数" name="days">
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">续住天数</label>
             <UInput v-model.number="extendFormState.days" type="number" placeholder="请输入续住天数" min="1" />
-          </UFormGroup>
+          </div>
 
-          <UFormGroup label="备注" name="remark">
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">备注</label>
             <UTextarea v-model="extendFormState.remark" placeholder="请输入备注信息" rows="2" />
-          </UFormGroup>
+          </div>
         </div>
 
         <div class="flex justify-end space-x-3 mt-6">
@@ -144,7 +149,7 @@
             确认续住
           </UButton>
         </div>
-      </UForm>
+      </form>
     </UModal>
   </div>
 </template>
@@ -163,8 +168,6 @@ const extendCheckin = ref<Checkin | null>(null)
 const submitting = ref(false)
 const extending = ref(false)
 const extendModalOpen = ref(false)
-const formRef = ref()
-const extendFormRef = ref()
 
 const formState = reactive({
   guestIdCard: '',
@@ -176,14 +179,6 @@ const extendFormState = reactive({
   days: 1,
   remark: ''
 })
-
-const schema = {
-  guestIdCard: { required: '请输入身份证号' }
-}
-
-const extendSchema = {
-  days: { required: '请输入续住天数', min: [1, '续住天数至少1天'] }
-}
 
 const checkinColumns = [
   { key: 'roomNo', label: '房间' },
@@ -223,6 +218,10 @@ const selectBooking = (booking: Booking) => {
 
 const handleCheckin = async () => {
   if (!selectedBooking.value) return
+  if (!formState.guestIdCard.trim()) {
+    alert('请输入身份证号')
+    return
+  }
   try {
     submitting.value = true
     const checkinData: any = {
@@ -258,6 +257,10 @@ const openExtendModal = (checkin: Checkin) => {
 
 const handleExtend = async () => {
   if (!extendCheckin.value) return
+  if (!extendFormState.days || extendFormState.days < 1) {
+    alert('请输入续住天数（至少1天）')
+    return
+  }
   try {
     extending.value = true
     await api.post('/checkins/extend', {

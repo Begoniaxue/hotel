@@ -74,31 +74,36 @@
     </UCard>
 
     <UModal v-model="assignModalOpen" :title="editingTask ? '派发任务' : '新增任务'">
-      <UForm ref="formRef" :state="formState" :schema="schema" @submit="handleSubmit">
+      <form @submit.prevent="handleSubmit">
         <div class="space-y-4">
-          <UFormGroup label="房间" name="roomId" v-if="!editingTask">
+          <div v-if="!editingTask">
+            <label class="block text-sm font-medium text-gray-700 mb-1">房间</label>
             <USelect v-model="formState.roomId" :options="roomOptions" placeholder="请选择房间" />
-          </UFormGroup>
+          </div>
           
           <div v-else class="p-3 bg-gray-50 rounded-lg">
             <p><strong>房间:</strong> {{ editingTask.room?.roomNo }}</p>
           </div>
 
-          <UFormGroup label="任务类型" name="taskType">
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">任务类型</label>
             <USelect v-model="formState.taskType" :options="taskTypeOptions" placeholder="请选择任务类型" />
-          </UFormGroup>
+          </div>
 
-          <UFormGroup label="保洁员" name="cleanerId">
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">保洁员</label>
             <USelect v-model="formState.cleanerId" :options="cleanerOptions" placeholder="请选择保洁员" />
-          </UFormGroup>
+          </div>
 
-          <UFormGroup label="优先级" name="priority">
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">优先级</label>
             <USelect v-model="formState.priority" :options="priorityOptions" />
-          </UFormGroup>
+          </div>
 
-          <UFormGroup label="备注" name="remark">
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">备注</label>
             <UTextarea v-model="formState.remark" placeholder="请输入备注信息" rows="2" />
-          </UFormGroup>
+          </div>
         </div>
 
         <div class="flex justify-end space-x-3 mt-6">
@@ -109,7 +114,7 @@
             {{ editingTask ? '派发' : '创建' }}
           </UButton>
         </div>
-      </UForm>
+      </form>
     </UModal>
   </div>
 </template>
@@ -128,7 +133,6 @@ const currentFilter = ref<string>('')
 const assignModalOpen = ref(false)
 const editingTask = ref<CleaningTask | null>(null)
 const submitting = ref(false)
-const formRef = ref()
 
 const formState = reactive({
   roomId: 0,
@@ -137,13 +141,6 @@ const formState = reactive({
   priority: 'NORMAL' as 'LOW' | 'NORMAL' | 'HIGH',
   remark: ''
 })
-
-const schema = {
-  roomId: { required: '请选择房间' },
-  taskType: { required: '请选择任务类型' },
-  cleanerId: { required: '请选择保洁员' },
-  priority: { required: '请选择优先级' }
-}
 
 const canAssign = computed(() => authStore.hasPermission(['ADMIN', 'MANAGER', 'RECEPTION']))
 const canUpdateStatus = computed(() => authStore.hasPermission(['ADMIN', 'MANAGER', 'RECEPTION', 'CLEANER']))
@@ -266,6 +263,22 @@ const openAssignModal = (task?: CleaningTask) => {
 }
 
 const handleSubmit = async () => {
+  if (!editingTask.value && !formState.roomId) {
+    alert('请选择房间')
+    return
+  }
+  if (!formState.taskType) {
+    alert('请选择任务类型')
+    return
+  }
+  if (!formState.cleanerId) {
+    alert('请选择保洁员')
+    return
+  }
+  if (!formState.priority) {
+    alert('请选择优先级')
+    return
+  }
   try {
     submitting.value = true
     if (editingTask.value) {

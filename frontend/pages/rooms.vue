@@ -51,27 +51,32 @@
     </div>
 
     <UModal v-model="modalOpen" :title="editingRoom ? '编辑房间' : '新增房间'">
-      <UForm ref="formRef" :state="formState" :schema="schema" @submit="handleSubmit">
+      <form @submit.prevent="handleSubmit">
         <div class="space-y-4">
-          <UFormGroup label="房间号" name="roomNo">
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">房间号</label>
             <UInput v-model="formState.roomNo" placeholder="如: 101" />
-          </UFormGroup>
+          </div>
 
-          <UFormGroup label="楼层" name="floor">
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">楼层</label>
             <UInput v-model.number="formState.floor" type="number" placeholder="请输入楼层" />
-          </UFormGroup>
+          </div>
 
-          <UFormGroup label="房型" name="roomTypeId">
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">房型</label>
             <USelect v-model="formState.roomTypeId" :options="roomTypeOptions" placeholder="请选择房型" />
-          </UFormGroup>
+          </div>
 
-          <UFormGroup label="状态" name="status">
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">状态</label>
             <USelect v-model="formState.status" :options="statusOptions" />
-          </UFormGroup>
+          </div>
 
-          <UFormGroup label="备注" name="remark">
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">备注</label>
             <UTextarea v-model="formState.remark" placeholder="请输入备注信息" rows="2" />
-          </UFormGroup>
+          </div>
         </div>
 
         <div class="flex justify-end space-x-3 mt-6">
@@ -82,7 +87,7 @@
             {{ editingRoom ? '保存' : '创建' }}
           </UButton>
         </div>
-      </UForm>
+      </form>
     </UModal>
 
     <UModal v-model="statusModalOpen" title="修改房间状态">
@@ -132,7 +137,6 @@ const statusRoom = ref<Room | null>(null)
 const newStatus = ref<RoomStatus>('AVAILABLE')
 const submitting = ref(false)
 const updatingStatus = ref(false)
-const formRef = ref()
 
 const formState = reactive({
   roomNo: '',
@@ -141,13 +145,6 @@ const formState = reactive({
   status: 'AVAILABLE' as RoomStatus,
   remark: ''
 })
-
-const schema = {
-  roomNo: { required: '请输入房间号' },
-  floor: { required: '请输入楼层', min: [1, '楼层至少为1'] },
-  roomTypeId: { required: '请选择房型' },
-  status: { required: '请选择状态' }
-}
 
 const statusOptions = [
   { label: '空闲', value: 'AVAILABLE' },
@@ -220,6 +217,22 @@ const openStatusModal = (room: Room) => {
 }
 
 const handleSubmit = async () => {
+  if (!formState.roomNo.trim()) {
+    alert('请输入房间号')
+    return
+  }
+  if (!formState.floor || formState.floor < 1) {
+    alert('请输入楼层，楼层至少为1')
+    return
+  }
+  if (!formState.roomTypeId || formState.roomTypeId === 0) {
+    alert('请选择房型')
+    return
+  }
+  if (!formState.status) {
+    alert('请选择状态')
+    return
+  }
   try {
     submitting.value = true
     if (editingRoom.value) {
