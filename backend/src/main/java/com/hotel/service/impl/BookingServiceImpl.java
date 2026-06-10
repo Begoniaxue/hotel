@@ -31,12 +31,27 @@ public class BookingServiceImpl implements BookingService {
         this.roomService = roomService;
     }
 
+    private void enrichBooking(Booking booking) {
+        if (booking == null) return;
+        if (booking.getRoomId() != null) {
+            try {
+                booking.setRoom(roomService.getRoomById(booking.getRoomId()));
+            } catch (Exception ignored) {}
+        }
+    }
+
+    private void enrichBookings(List<Booking> bookings) {
+        if (bookings == null || bookings.isEmpty()) return;
+        bookings.forEach(this::enrichBooking);
+    }
+
     @Override
     public Booking getBookingById(Long id) {
         Booking booking = bookingMapper.selectById(id);
         if (booking == null) {
             throw new BusinessException("预订不存在");
         }
+        enrichBooking(booking);
         return booking;
     }
 
@@ -45,14 +60,18 @@ public class BookingServiceImpl implements BookingService {
         Page<Booking> page = new Page<>(pageQuery.getPageNum(), pageQuery.getPageSize());
         LambdaQueryWrapper<Booking> wrapper = new LambdaQueryWrapper<>();
         wrapper.orderByDesc(Booking::getCreatedAt);
-        return bookingMapper.selectPage(page, wrapper);
+        Page<Booking> result = bookingMapper.selectPage(page, wrapper);
+        enrichBookings(result.getRecords());
+        return result;
     }
 
     @Override
     public List<Booking> getBookingsByRoomId(Long roomId) {
         LambdaQueryWrapper<Booking> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(Booking::getRoomId, roomId).orderByDesc(Booking::getCreatedAt);
-        return bookingMapper.selectList(wrapper);
+        List<Booking> bookings = bookingMapper.selectList(wrapper);
+        enrichBookings(bookings);
+        return bookings;
     }
 
     @Override

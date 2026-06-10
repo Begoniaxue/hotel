@@ -50,8 +50,14 @@ public class CleaningTask {
     @TableField("created_at")
     private LocalDateTime createdAt;
     
-    @TableField("updated_at")
+    @TableField(value = "updated_at")
     private LocalDateTime updatedAt;
+
+    @TableField(exist = false)
+    private Room room;
+
+    @TableField(exist = false)
+    private User cleaner;
 
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
@@ -83,4 +89,9 @@ public class CleaningTask {
     public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
     public LocalDateTime getUpdatedAt() { return updatedAt; }
     public void setUpdatedAt(LocalDateTime updatedAt) { this.updatedAt = updatedAt; }
+
+    public Room getRoom() { return room; }
+    public void setRoom(Room room) { this.room = room; }
+    public User getCleaner() { return cleaner; }
+    public void setCleaner(User cleaner) { this.cleaner = cleaner; }
 }

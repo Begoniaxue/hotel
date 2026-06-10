@@ -40,7 +40,7 @@
         <template #actions-data="{ row }">
           <div class="flex space-x-2">
             <UButton
-              v-if="canAssign && row.status === 'PENDING'"
+              v-if="canAssign && row.status === 'PENDING' && !row.cleanerId"
               size="sm"
               variant="ghost"
               @click="openAssignModal(row)"
@@ -48,7 +48,16 @@
               派发
             </UButton>
             <UButton
-              v-if="canUpdateStatus && row.status === 'PENDING'"
+              v-if="canAssign && row.status === 'PENDING' && row.cleanerId"
+              size="sm"
+              variant="ghost"
+              color="blue"
+              @click="openAssignModal(row)"
+            >
+              改派
+            </UButton>
+            <UButton
+              v-if="canUpdateStatus && row.status === 'PENDING' && row.cleanerId"
               size="sm"
               variant="ghost"
               color="yellow"
@@ -226,7 +235,8 @@ const getStatusLabel = (status: CleaningTaskStatus) => {
     COMPLETED: '已完成',
     CANCELLED: '已取消'
   }
-  return labels[status] || status
+  const extra: Record<string, string> = { ASSIGNED: '已派发' }
+  return labels[status] || extra[status] || status
 }
 
 const getStatusClass = (status: CleaningTaskStatus) => {
@@ -236,7 +246,8 @@ const getStatusClass = (status: CleaningTaskStatus) => {
     COMPLETED: 'status-completed',
     CANCELLED: 'status-cancelled'
   }
-  return classes[status] || ''
+  const extra: Record<string, string> = { ASSIGNED: 'status-pending' }
+  return classes[status] || extra[status] || ''
 }
 
 const openAssignModal = (task?: CleaningTask) => {

@@ -5,10 +5,12 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.hotel.common.PageQuery;
 import com.hotel.entity.CleaningTask;
 import com.hotel.entity.Room;
+import com.hotel.entity.User;
 import com.hotel.exception.BusinessException;
 import com.hotel.mapper.CleaningTaskMapper;
 import com.hotel.service.CleaningTaskService;
 import com.hotel.service.RoomService;
+import com.hotel.service.UserService;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
@@ -21,10 +23,31 @@ public class CleaningTaskServiceImpl implements CleaningTaskService {
 
     private final CleaningTaskMapper cleaningTaskMapper;
     private final RoomService roomService;
+    private final UserService userService;
 
-    public CleaningTaskServiceImpl(CleaningTaskMapper cleaningTaskMapper, RoomService roomService) {
+    public CleaningTaskServiceImpl(CleaningTaskMapper cleaningTaskMapper, RoomService roomService, UserService userService) {
         this.cleaningTaskMapper = cleaningTaskMapper;
         this.roomService = roomService;
+        this.userService = userService;
+    }
+
+    private void enrichTask(CleaningTask task) {
+        if (task == null) return;
+        if (task.getRoomId() != null) {
+            try {
+                task.setRoom(roomService.getRoomById(task.getRoomId()));
+            } catch (Exception ignored) {}
+        }
+        if (task.getCleanerId() != null) {
+            try {
+                task.setCleaner(userService.getUserById(task.getCleanerId()));
+            } catch (Exception ignored) {}
+        }
+    }
+
+    private void enrichTasks(List<CleaningTask> tasks) {
+        if (tasks == null || tasks.isEmpty()) return;
+        tasks.forEach(this::enrichTask);
     }
 
     @Override
@@ -33,6 +56,7 @@ public class CleaningTaskServiceImpl implements CleaningTaskService {
         if (task == null) {
             throw new BusinessException("保洁任务不存在");
         }
+        enrichTask(task);
         return task;
     }
 
@@ -41,14 +65,18 @@ public class CleaningTaskServiceImpl implements CleaningTaskService {
         Page<CleaningTask> page = new Page<>(pageQuery.getPageNum(), pageQuery.getPageSize());
         LambdaQueryWrapper<CleaningTask> wrapper = new LambdaQueryWrapper<>();
         wrapper.orderByDesc(CleaningTask::getCreatedAt);
-        return cleaningTaskMapper.selectPage(page, wrapper);
+        Page<CleaningTask> result = cleaningTaskMapper.selectPage(page, wrapper);
+        enrichTasks(result.getRecords());
+        return result;
     }
 
     @Override
     public List<CleaningTask> getTasksByCleanerId(Long cleanerId) {
         LambdaQueryWrapper<CleaningTask> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(CleaningTask::getCleanerId, cleanerId).orderByDesc(CleaningTask::getCreatedAt);
-        return cleaningTaskMapper.selectList(wrapper);
+        List<CleaningTask> tasks = cleaningTaskMapper.selectList(wrapper);
+        enrichTasks(tasks);
+        return tasks;
     }
 
     @Override
@@ -84,7 +112,6 @@ public class CleaningTaskServiceImpl implements CleaningTaskService {
             throw new BusinessException("只有待处理的任务可以派发");
         }
         task.setCleanerId(cleanerId);
-        task.setStatus("ASSIGNED");
         task.setAssignedAt(LocalDateTime.now());
         task.setUpdatedAt(LocalDateTime.now());
         cleaningTaskMapper.updateById(task);
@@ -97,7 +124,7 @@ public class CleaningTaskServiceImpl implements CleaningTaskService {
             throw new BusinessException("保洁任务不存在");
         }
 
-        if ("IN_PROGRESS".equals(status) && "ASSIGNED".equals(task.getStatus())) {
+        if ("IN_PROGRESS".equals(status) && "PENDING".equals(task.getStatus())) {
             task.setStartedAt(LocalDateTime.now());
         }
 
@@ -106,7 +133,7 @@ public class CleaningTaskServiceImpl implements CleaningTaskService {
 
             if (task.getRoomId() != null) {
                 Room room = roomService.getRoomById(task.getRoomId());
-                if ("CLEANING".equals(room.getStatus())) {
+                if (room != null && "CLEANING".equals(room.getStatus())) {
                     roomService.updateRoomStatus(task.getRoomId(), "AVAILABLE");
                 }
             }
