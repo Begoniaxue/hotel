@@ -19,7 +19,7 @@
             {{ row.status === 1 ? '启用' : '禁用' }}
           </UBadge>
         </template>
-        <template #cell-actions="{ row }">
+        <template #cell-op="{ row }">
           <div class="flex space-x-2">
             <UButton size="sm" variant="ghost" @click="openModal(row)">
               编辑
@@ -129,7 +129,7 @@ const columns = [
   { key: 'role', label: '角色' },
   { key: 'status', label: '状态' },
   { key: 'createdAt', label: '创建时间' },
-  { key: 'actions', label: '操作' }
+  { key: 'op', label: '操作' }
 ]
 
 const getRoleLabel = (role: UserRole) => {

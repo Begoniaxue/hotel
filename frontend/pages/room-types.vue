@@ -9,7 +9,7 @@
 
     <UCard>
       <UTable :rows="roomTypes" :columns="columns">
-        <template #cell-images="{ row }">
+        <template #cell-img="{ row }">
           <img v-if="row.imageList && row.imageList.length > 0" :src="row.imageList[0]" class="w-16 h-12 object-cover rounded" />
           <span v-else class="text-gray-400">无图片</span>
         </template>
@@ -21,7 +21,7 @@
             {{ row.status === 1 ? '上架' : '下架' }}
           </UBadge>
         </template>
-        <template #cell-actions="{ row }">
+        <template #cell-op="{ row }">
           <div class="flex space-x-2">
             <UButton size="sm" variant="ghost" @click="openModal(row)">
               编辑
@@ -130,14 +130,14 @@ const statusOptions = [
 ]
 
 const columns = [
-  { key: 'images', label: '图片' },
+  { key: 'img', label: '图片' },
   { key: 'name', label: '房型名称' },
   { key: 'price', label: '价格' },
   { key: 'bedType', label: '床型' },
   { key: 'capacity', label: '容纳人数' },
   { key: 'description', label: '描述' },
   { key: 'status', label: '状态' },
-  { key: 'actions', label: '操作' }
+  { key: 'op', label: '操作' }
 ]
 
 const parseImages = (imagesStr: string): string[] => {

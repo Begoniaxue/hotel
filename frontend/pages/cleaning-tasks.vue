@@ -21,10 +21,10 @@
 
     <UCard>
       <UTable :rows="filteredTasks" :columns="columns">
-        <template #cell-room="{ row }">
+        <template #cell-roomInfo="{ row }">
           <span>{{ row.room?.roomNo || '-' }}</span>
         </template>
-        <template #cell-cleaner="{ row }">
+        <template #cell-cleanerInfo="{ row }">
           <span>{{ row.cleaner?.name || '未分配' }}</span>
         </template>
         <template #cell-priority="{ row }">
@@ -37,7 +37,7 @@
             {{ getStatusLabel(row.status) }}
           </UBadge>
         </template>
-        <template #cell-actions="{ row }">
+        <template #cell-op="{ row }">
           <div class="flex space-x-2">
             <UButton
               v-if="canAssign && row.status === 'PENDING'"
@@ -167,14 +167,14 @@ const priorityOptions = [
 
 const columns = [
   { key: 'taskNo', label: '任务编号' },
-  { key: 'room', label: '房间' },
+  { key: 'roomInfo', label: '房间' },
   { key: 'taskType', label: '类型' },
-  { key: 'cleaner', label: '保洁员' },
+  { key: 'cleanerInfo', label: '保洁员' },
   { key: 'priority', label: '优先级' },
   { key: 'status', label: '状态' },
   { key: 'assignedAt', label: '派发时间' },
   { key: 'remark', label: '备注' },
-  { key: 'actions', label: '操作' }
+  { key: 'op', label: '操作' }
 ]
 
 const roomOptions = computed(() => 

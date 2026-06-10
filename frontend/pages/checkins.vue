@@ -107,10 +107,13 @@
         <h3 class="font-semibold">续住管理</h3>
       </template>
       <UTable :rows="checkedInList" :columns="checkinColumns">
+        <template #cell-roomNo="{ row }">
+          <span>{{ row.room?.roomNo || row.roomNo || '-' }}</span>
+        </template>
         <template #cell-status="{ row }">
           <UBadge class="status-occupied">已入住</UBadge>
         </template>
-        <template #cell-actions="{ row }">
+        <template #cell-op="{ row }">
           <UButton size="sm" variant="ghost" @click="openExtendModal(row)">
             续住
           </UButton>
@@ -186,7 +189,7 @@ const checkinColumns = [
   { key: 'actualCheckin', label: '入住时间' },
   { key: 'expectedCheckout', label: '预计退房' },
   { key: 'status', label: '状态' },
-  { key: 'actions', label: '操作' }
+  { key: 'op', label: '操作' }
 ]
 
 const pricePerDay = computed(() => {

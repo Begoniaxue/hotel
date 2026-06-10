@@ -9,7 +9,7 @@
 
     <UCard>
       <UTable :rows="bookings" :columns="columns">
-        <template #cell-room="{ row }">
+        <template #cell-roomInfo="{ row }">
           <span>{{ row.room?.roomNo || '-' }}</span>
         </template>
         <template #cell-totalAmount="{ row }">
@@ -23,7 +23,7 @@
             {{ getStatusLabel(row.status) }}
           </UBadge>
         </template>
-        <template #cell-actions="{ row }">
+        <template #cell-op="{ row }">
           <div class="flex space-x-2">
             <UButton size="sm" variant="ghost" @click="openModal(row)">
               查看
@@ -66,11 +66,11 @@
           <div class="grid grid-cols-2 gap-4">
             <div>
               <label class="block text-sm font-medium text-gray-700 mb-1">入住日期</label>
-              <UDatePicker v-model="formState.checkinDate" placeholder="选择入住日期" />
+              <UInput v-model="formState.checkinDate" type="date" />
             </div>
             <div>
               <label class="block text-sm font-medium text-gray-700 mb-1">退房日期</label>
-              <UDatePicker v-model="formState.checkoutDate" placeholder="选择退房日期" />
+              <UInput v-model="formState.checkoutDate" type="date" />
             </div>
           </div>
 
@@ -155,11 +155,11 @@ const columns = [
   { key: 'guestPhone', label: '联系电话' },
   { key: 'checkinDate', label: '入住日期' },
   { key: 'checkoutDate', label: '退房日期' },
-  { key: 'room', label: '房间' },
+  { key: 'roomInfo', label: '房间' },
   { key: 'totalAmount', label: '金额' },
   { key: 'deposit', label: '押金' },
   { key: 'status', label: '状态' },
-  { key: 'actions', label: '操作' }
+  { key: 'op', label: '操作' }
 ]
 
 const availableRoomOptions = computed(() => 
