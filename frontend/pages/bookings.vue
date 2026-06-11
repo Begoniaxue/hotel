@@ -50,34 +50,34 @@
         <div class="space-y-4">
           <div>
             <label class="block text-sm font-medium text-gray-700 mb-1">客人姓名</label>
-            <UInput v-model="formState.guestName" placeholder="请输入客人姓名" />
+            <UInput v-model="formState.guestName" placeholder="请输入客人姓名" :disabled="!!editingBooking" />
           </div>
 
           <div>
             <label class="block text-sm font-medium text-gray-700 mb-1">联系电话</label>
-            <UInput v-model="formState.guestPhone" placeholder="请输入联系电话" />
+            <UInput v-model="formState.guestPhone" placeholder="请输入联系电话" :disabled="!!editingBooking" />
           </div>
 
           <div>
             <label class="block text-sm font-medium text-gray-700 mb-1">身份证号</label>
-            <UInput v-model="formState.guestIdCard" placeholder="请输入身份证号" />
+            <UInput v-model="formState.guestIdCard" placeholder="请输入身份证号" :disabled="!!editingBooking" />
           </div>
 
           <div class="grid grid-cols-2 gap-4">
             <div>
               <label class="block text-sm font-medium text-gray-700 mb-1">入住日期</label>
-              <UInput v-model="formState.checkinDate" type="date" />
+              <UInput v-model="formState.checkinDate" type="date" :disabled="!!editingBooking" />
             </div>
             <div>
               <label class="block text-sm font-medium text-gray-700 mb-1">退房日期</label>
-              <UInput v-model="formState.checkoutDate" type="date" />
+              <UInput v-model="formState.checkoutDate" type="date" :disabled="!!editingBooking" />
             </div>
           </div>
 
           <div>
             <label class="block text-sm font-medium text-gray-700 mb-1">选择房间</label>
-            <USelect v-model="formState.roomId" :options="availableRoomOptions" placeholder="请选择房间" />
-            <p v-if="conflictWarning" class="text-sm text-red-500 mt-1">
+            <USelect v-model="formState.roomId" :options="availableRoomOptions" placeholder="请选择房间" :disabled="!!editingBooking" />
+            <p v-if="conflictWarning && !editingBooking" class="text-sm text-red-500 mt-1">
               ⚠️ {{ conflictWarning }}
             </p>
           </div>
@@ -85,17 +85,17 @@
           <div class="grid grid-cols-2 gap-4">
             <div>
               <label class="block text-sm font-medium text-gray-700 mb-1">房费金额</label>
-              <UInput v-model.number="formState.totalAmount" type="number" placeholder="自动计算" :disabled="!!selectedRoom" />
+              <UInput v-model.number="formState.totalAmount" type="number" placeholder="自动计算" :disabled="!!editingBooking || !!selectedRoom" />
             </div>
             <div>
               <label class="block text-sm font-medium text-gray-700 mb-1">押金</label>
-              <UInput v-model.number="formState.deposit" type="number" placeholder="请输入押金" />
+              <UInput v-model.number="formState.deposit" type="number" placeholder="请输入押金" :disabled="!!editingBooking" />
             </div>
           </div>
 
           <div>
             <label class="block text-sm font-medium text-gray-700 mb-1">备注</label>
-            <UTextarea v-model="formState.remark" placeholder="请输入备注信息" rows="2" />
+            <UTextarea v-model="formState.remark" placeholder="请输入备注信息" rows="2" :disabled="!!editingBooking" />
           </div>
 
           <div v-if="editingBooking" class="p-4 bg-gray-50 rounded-lg space-y-2">

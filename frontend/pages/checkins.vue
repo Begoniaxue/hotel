@@ -233,7 +233,6 @@ const handleCheckin = async () => {
       guestName: selectedBooking.value.guestName,
       guestPhone: selectedBooking.value.guestPhone,
       guestIdCard: formState.guestIdCard,
-      actualCheckin: dayjs().format('YYYY-MM-DD HH:mm:ss'),
       expectedCheckout: newCheckoutDate.value || selectedBooking.value.checkoutDate,
       deposit: selectedBooking.value.deposit,
       remark: formState.remark
@@ -266,10 +265,12 @@ const handleExtend = async () => {
   }
   try {
     extending.value = true
+    const newExpectedCheckout = dayjs(extendCheckin.value.expectedCheckout)
+      .add(extendFormState.days, 'day')
+      .format('YYYY-MM-DD')
     await api.post('/checkins/extend', {
       checkinId: extendCheckin.value.id,
-      days: extendFormState.days,
-      remark: extendFormState.remark
+      newExpectedCheckout: newExpectedCheckout
     })
     extendModalOpen.value = false
     await loadCheckedIn()
