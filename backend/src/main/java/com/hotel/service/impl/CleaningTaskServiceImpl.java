@@ -80,6 +80,15 @@ public class CleaningTaskServiceImpl implements CleaningTaskService {
     }
 
     @Override
+    public List<CleaningTask> getTasksByRoomId(Long roomId) {
+        LambdaQueryWrapper<CleaningTask> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(CleaningTask::getRoomId, roomId).orderByDesc(CleaningTask::getCreatedAt);
+        List<CleaningTask> tasks = cleaningTaskMapper.selectList(wrapper);
+        enrichTasks(tasks);
+        return tasks;
+    }
+
+    @Override
     public String generateTaskNo() {
         String prefix = "CT" + LocalDate.now().toString().replace("-", "");
         String suffix = UUID.randomUUID().toString().substring(0, 6).toUpperCase();

@@ -10,6 +10,7 @@ public interface CleaningTaskService {
     CleaningTask getCleaningTaskById(Long id);
     Page<CleaningTask> getCleaningTaskPage(PageQuery pageQuery);
     List<CleaningTask> getTasksByCleanerId(Long cleanerId);
+    List<CleaningTask> getTasksByRoomId(Long roomId);
     String generateTaskNo();
     void addCleaningTask(CleaningTask cleaningTask);
     void assignTask(Long taskId, Long cleanerId);

@@ -7,7 +7,7 @@
       </UButton>
     </div>
 
-    <UCard>
+    <UCard class="table-fixed-actions">
       <UTable :rows="roomTypes" :columns="columns">
         <template #images-data="{ row }">
           <img v-if="row.imageList && row.imageList.length > 0" :src="row.imageList[0]" class="w-16 h-12 object-cover rounded" />

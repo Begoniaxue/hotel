@@ -7,7 +7,7 @@
       </UButton>
     </div>
 
-    <UCard>
+    <UCard class="table-fixed-actions">
       <UTable :rows="bookings" :columns="columns">
         <template #room-data="{ row }">
           <span>{{ row.room?.roomNo || '-' }}</span>

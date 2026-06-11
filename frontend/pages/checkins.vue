@@ -102,7 +102,7 @@
       </UCard>
     </div>
 
-    <UCard class="mt-6">
+    <UCard class="mt-6 table-fixed-actions">
       <template #header>
         <h3 class="font-semibold">续住管理</h3>
       </template>

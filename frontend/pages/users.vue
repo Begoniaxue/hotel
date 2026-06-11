@@ -7,7 +7,7 @@
       </UButton>
     </div>
 
-    <UCard>
+    <UCard class="table-fixed-actions">
       <UTable :rows="users" :columns="columns">
         <template #role-data="{ row }">
           <UBadge :color="getRoleColor(row.role)" variant="solid">

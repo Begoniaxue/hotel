@@ -69,6 +69,24 @@ body {
   overflow: hidden;
 }
 
+.table-fixed-actions .ui-table-container {
+  overflow-x: auto;
+}
+
+.table-fixed-actions .ui-table th:last-child,
+.table-fixed-actions .ui-table td:last-child {
+  position: sticky;
+  right: 0;
+  background: white;
+  z-index: 10;
+  box-shadow: -4px 0 6px -4px rgba(0, 0, 0, 0.1);
+}
+
+.table-fixed-actions .ui-table th:last-child {
+  background: #f8fafc;
+  z-index: 20;
+}
+
 .form-container {
   max-width: 600px;
   margin: 0 auto;
@@ -175,6 +193,170 @@ body {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
   gap: 16px;
+}
+
+.ui-button {
+  font-weight: 500;
+  transition: all 0.2s ease;
+}
+
+.ui-button:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.ui-button:active {
+  transform: translateY(0);
+}
+
+.ui-button--ghost {
+  border-width: 1px;
+  border-color: transparent;
+}
+
+.ui-button--ghost:hover {
+  background-color: rgba(59, 130, 246, 0.1);
+  border-color: rgba(59, 130, 246, 0.3);
+}
+
+.ui-button--solid.ui-button--blue {
+  background-color: #2563eb;
+  color: white;
+}
+
+.ui-button--solid.ui-button--blue:hover {
+  background-color: #1d4ed8;
+}
+
+.ui-button--solid.ui-button--green {
+  background-color: #16a34a;
+  color: white;
+}
+
+.ui-button--solid.ui-button--green:hover {
+  background-color: #15803d;
+}
+
+.ui-button--solid.ui-button--red {
+  background-color: #dc2626;
+  color: white;
+}
+
+.ui-button--solid.ui-button--red:hover {
+  background-color: #b91c1c;
+}
+
+.ui-button--solid.ui-button--yellow {
+  background-color: #ca8a04;
+  color: white;
+}
+
+.ui-button--solid.ui-button--yellow:hover {
+  background-color: #a16207;
+}
+
+.ui-button--solid.ui-button--orange {
+  background-color: #ea580c;
+  color: white;
+}
+
+.ui-button--solid.ui-button--orange:hover {
+  background-color: #c2410c;
+}
+
+.ui-button--outline.ui-button--blue {
+  color: #1d4ed8;
+  border-color: #3b82f6;
+}
+
+.ui-button--outline.ui-button--blue:hover {
+  background-color: #eff6ff;
+  color: #1e40af;
+}
+
+.ui-button--outline.ui-button--green {
+  color: #15803d;
+  border-color: #22c55e;
+}
+
+.ui-button--outline.ui-button--green:hover {
+  background-color: #f0fdf4;
+  color: #166534;
+}
+
+.ui-button--outline.ui-button--red {
+  color: #b91c1c;
+  border-color: #ef4444;
+}
+
+.ui-button--outline.ui-button--red:hover {
+  background-color: #fef2f2;
+  color: #991b1b;
+}
+
+.ui-button--outline.ui-button--yellow {
+  color: #a16207;
+  border-color: #eab308;
+}
+
+.ui-button--outline.ui-button--yellow:hover {
+  background-color: #fefce8;
+  color: #854d0e;
+}
+
+.ui-button--outline.ui-button--orange {
+  color: #c2410c;
+  border-color: #f97316;
+}
+
+.ui-button--outline.ui-button--orange:hover {
+  background-color: #fff7ed;
+  color: #9a3412;
+}
+
+.ui-button--ghost.ui-button--blue {
+  color: #1d4ed8;
+}
+
+.ui-button--ghost.ui-button--blue:hover {
+  background-color: #eff6ff;
+  color: #1e40af;
+}
+
+.ui-button--ghost.ui-button--green {
+  color: #15803d;
+}
+
+.ui-button--ghost.ui-button--green:hover {
+  background-color: #f0fdf4;
+  color: #166534;
+}
+
+.ui-button--ghost.ui-button--red {
+  color: #b91c1c;
+}
+
+.ui-button--ghost.ui-button--red:hover {
+  background-color: #fef2f2;
+  color: #991b1b;
+}
+
+.ui-button--ghost.ui-button--yellow {
+  color: #a16207;
+}
+
+.ui-button--ghost.ui-button--yellow:hover {
+  background-color: #fefce8;
+  color: #854d0e;
+}
+
+.ui-button--ghost.ui-button--orange {
+  color: #c2410c;
+}
+
+.ui-button--ghost.ui-button--orange:hover {
+  background-color: #fff7ed;
+  color: #9a3412;
 }
 
 @media (max-width: 768px) {
