@@ -17,4 +17,6 @@ public interface BookingService {
     void updateBooking(Booking booking);
     void deleteBooking(Long id);
     void cancelBooking(Long id);
+
+    List<Booking> getBookingsByDateRange(LocalDate startDate, LocalDate endDate);
 }

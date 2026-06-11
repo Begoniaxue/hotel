@@ -70,4 +70,11 @@ public class BookingController {
         bookingService.cancelBooking(id);
         return Result.success();
     }
+
+    @GetMapping("/date-range")
+    public Result<List<Booking>> getBookingsByDateRange(
+            @RequestParam LocalDate startDate,
+            @RequestParam LocalDate endDate) {
+        return Result.success(bookingService.getBookingsByDateRange(startDate, endDate));
+    }
 }

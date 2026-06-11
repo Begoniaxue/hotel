@@ -167,4 +167,16 @@ public class BookingServiceImpl implements BookingService {
         booking.setUpdatedAt(LocalDateTime.now());
         bookingMapper.updateById(booking);
     }
+
+    @Override
+    public List<Booking> getBookingsByDateRange(LocalDate startDate, LocalDate endDate) {
+        LambdaQueryWrapper<Booking> wrapper = new LambdaQueryWrapper<>();
+        wrapper.ne(Booking::getStatus, "CANCELLED")
+               .lt(Booking::getCheckinDate, endDate)
+               .gt(Booking::getCheckoutDate, startDate)
+               .orderByAsc(Booking::getCheckinDate);
+        List<Booking> bookings = bookingMapper.selectList(wrapper);
+        enrichBookings(bookings);
+        return bookings;
+    }
 }

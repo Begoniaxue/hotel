@@ -59,6 +59,7 @@ const route = useRoute()
 
 const allMenuItems = [
   { path: '/', label: '首页', icon: '📊', roles: ['ADMIN', 'MANAGER', 'RECEPTION', 'CLEANER'] as UserRole[] },
+  { path: '/room-calendar', label: '房态日历', icon: '📆', roles: ['ADMIN', 'MANAGER', 'RECEPTION'] as UserRole[] },
   { path: '/room-types', label: '房型管理', icon: '🛏️', roles: ['ADMIN', 'MANAGER', 'RECEPTION'] as UserRole[] },
   { path: '/rooms', label: '房间管理', icon: '🚪', roles: ['ADMIN', 'MANAGER', 'RECEPTION', 'CLEANER'] as UserRole[] },
   { path: '/bookings', label: '预订管理', icon: '📅', roles: ['ADMIN', 'MANAGER', 'RECEPTION'] as UserRole[] },
