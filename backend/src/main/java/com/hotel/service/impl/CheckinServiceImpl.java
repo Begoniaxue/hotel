@@ -5,9 +5,11 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.hotel.common.PageQuery;
 import com.hotel.entity.Booking;
 import com.hotel.entity.Checkin;
+import com.hotel.entity.Checkout;
 import com.hotel.entity.Room;
 import com.hotel.exception.BusinessException;
 import com.hotel.mapper.CheckinMapper;
+import com.hotel.mapper.CheckoutMapper;
 import com.hotel.service.BookingService;
 import com.hotel.service.CheckinService;
 import com.hotel.service.RoomService;
@@ -16,18 +18,46 @@ import org.springframework.stereotype.Service;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
+import java.util.List;
 
 @Service
 public class CheckinServiceImpl implements CheckinService {
 
     private final CheckinMapper checkinMapper;
+    private final CheckoutMapper checkoutMapper;
     private final BookingService bookingService;
     private final RoomService roomService;
 
-    public CheckinServiceImpl(CheckinMapper checkinMapper, BookingService bookingService, RoomService roomService) {
+    public CheckinServiceImpl(CheckinMapper checkinMapper, CheckoutMapper checkoutMapper, BookingService bookingService, RoomService roomService) {
         this.checkinMapper = checkinMapper;
+        this.checkoutMapper = checkoutMapper;
         this.bookingService = bookingService;
         this.roomService = roomService;
+    }
+
+    private void enrichCheckin(Checkin checkin) {
+        if (checkin == null) return;
+        if (checkin.getRoomId() != null) {
+            try {
+                checkin.setRoom(roomService.getRoomById(checkin.getRoomId()));
+            } catch (Exception ignored) {}
+        }
+        if (checkin.getBookingId() != null) {
+            try {
+                checkin.setBooking(bookingService.getBookingById(checkin.getBookingId()));
+            } catch (Exception ignored) {}
+        }
+        LambdaQueryWrapper<Checkout> checkoutWrapper = new LambdaQueryWrapper<>();
+        checkoutWrapper.eq(Checkout::getCheckinId, checkin.getId());
+        Checkout checkout = checkoutMapper.selectOne(checkoutWrapper);
+        if (checkout != null) {
+            checkin.setActualCheckout(checkout.getActualCheckout());
+        }
+    }
+
+    private void enrichCheckins(List<Checkin> checkins) {
+        if (checkins == null || checkins.isEmpty()) return;
+        checkins.forEach(this::enrichCheckin);
     }
 
     @Override
@@ -36,6 +66,7 @@ public class CheckinServiceImpl implements CheckinService {
         if (checkin == null) {
             throw new BusinessException("入住记录不存在");
         }
+        enrichCheckin(checkin);
         return checkin;
     }
 
@@ -44,7 +75,9 @@ public class CheckinServiceImpl implements CheckinService {
         Page<Checkin> page = new Page<>(pageQuery.getPageNum(), pageQuery.getPageSize());
         LambdaQueryWrapper<Checkin> wrapper = new LambdaQueryWrapper<>();
         wrapper.orderByDesc(Checkin::getCreatedAt);
-        return checkinMapper.selectPage(page, wrapper);
+        Page<Checkin> result = checkinMapper.selectPage(page, wrapper);
+        enrichCheckins(result.getRecords());
+        return result;
     }
 
     @Override

@@ -13,6 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
+import java.util.List;
 
 @Service
 public class CheckoutServiceImpl implements CheckoutService {
@@ -34,12 +35,37 @@ public class CheckoutServiceImpl implements CheckoutService {
         this.cleaningTaskService = cleaningTaskService;
     }
 
+    private void enrichCheckout(Checkout checkout) {
+        if (checkout == null) return;
+        if (checkout.getRoomId() != null) {
+            try {
+                checkout.setRoom(roomService.getRoomById(checkout.getRoomId()));
+            } catch (Exception ignored) {}
+        }
+        if (checkout.getBookingId() != null) {
+            try {
+                checkout.setBooking(bookingService.getBookingById(checkout.getBookingId()));
+            } catch (Exception ignored) {}
+        }
+        if (checkout.getCheckinId() != null) {
+            try {
+                checkout.setCheckin(checkinService.getCheckinById(checkout.getCheckinId()));
+            } catch (Exception ignored) {}
+        }
+    }
+
+    private void enrichCheckouts(List<Checkout> checkouts) {
+        if (checkouts == null || checkouts.isEmpty()) return;
+        checkouts.forEach(this::enrichCheckout);
+    }
+
     @Override
     public Checkout getCheckoutById(Long id) {
         Checkout checkout = checkoutMapper.selectById(id);
         if (checkout == null) {
             throw new BusinessException("退房记录不存在");
         }
+        enrichCheckout(checkout);
         return checkout;
     }
 
@@ -48,7 +74,9 @@ public class CheckoutServiceImpl implements CheckoutService {
         Page<Checkout> page = new Page<>(pageQuery.getPageNum(), pageQuery.getPageSize());
         LambdaQueryWrapper<Checkout> wrapper = new LambdaQueryWrapper<>();
         wrapper.orderByDesc(Checkout::getCreatedAt);
-        return checkoutMapper.selectPage(page, wrapper);
+        Page<Checkout> result = checkoutMapper.selectPage(page, wrapper);
+        enrichCheckouts(result.getRecords());
+        return result;
     }
 
     @Override
@@ -125,6 +153,7 @@ public class CheckoutServiceImpl implements CheckoutService {
         cleaningTask.setUpdatedAt(LocalDateTime.now());
         cleaningTaskService.addCleaningTask(cleaningTask);
 
+        enrichCheckout(checkout);
         return checkout;
     }
 }

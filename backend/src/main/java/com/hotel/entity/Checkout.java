@@ -51,6 +51,15 @@ public class Checkout {
     @TableField("created_at")
     private LocalDateTime createdAt;
 
+    @TableField(exist = false)
+    private Room room;
+
+    @TableField(exist = false)
+    private Booking booking;
+
+    @TableField(exist = false)
+    private Checkin checkin;
+
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
     public Long getBookingId() { return bookingId; }
@@ -79,4 +88,11 @@ public class Checkout {
     public void setCreatedBy(Long createdBy) { this.createdBy = createdBy; }
     public LocalDateTime getCreatedAt() { return createdAt; }
     public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
+
+    public Room getRoom() { return room; }
+    public void setRoom(Room room) { this.room = room; }
+    public Booking getBooking() { return booking; }
+    public void setBooking(Booking booking) { this.booking = booking; }
+    public Checkin getCheckin() { return checkin; }
+    public void setCheckin(Checkin checkin) { this.checkin = checkin; }
 }

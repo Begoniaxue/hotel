@@ -49,6 +49,15 @@ public class Checkin {
     @TableField("updated_at")
     private LocalDateTime updatedAt;
 
+    @TableField(exist = false)
+    private Room room;
+
+    @TableField(exist = false)
+    private Booking booking;
+
+    @TableField(exist = false)
+    private LocalDateTime actualCheckout;
+
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
     public Long getBookingId() { return bookingId; }
@@ -75,4 +84,11 @@ public class Checkin {
     public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
     public LocalDateTime getUpdatedAt() { return updatedAt; }
     public void setUpdatedAt(LocalDateTime updatedAt) { this.updatedAt = updatedAt; }
+
+    public Room getRoom() { return room; }
+    public void setRoom(Room room) { this.room = room; }
+    public Booking getBooking() { return booking; }
+    public void setBooking(Booking booking) { this.booking = booking; }
+    public LocalDateTime getActualCheckout() { return actualCheckout; }
+    public void setActualCheckout(LocalDateTime actualCheckout) { this.actualCheckout = actualCheckout; }
 }
