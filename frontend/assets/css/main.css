@@ -73,34 +73,45 @@ body {
   overflow-x: auto;
 }
 
+#__nuxt .table-fixed-actions table {
+  min-width: 800px;
+}
+
 #__nuxt .table-fixed-actions table th:last-child,
 #__nuxt .table-fixed-actions table td:last-child {
   position: sticky !important;
   right: 0 !important;
   background: #ffffff !important;
   z-index: 10;
-  box-shadow: -4px 0 8px -4px rgba(0, 0, 0, 0.15);
+  min-width: 160px;
+  width: 160px;
+  box-shadow: -4px 0 12px -3px rgba(0, 0, 0, 0.15);
+  border-left: 1px solid #e2e8f0;
 }
 
 #__nuxt .table-fixed-actions table thead th:last-child {
   background: #f1f5f9 !important;
   z-index: 20;
+  border-left: 1px solid #cbd5e1;
 }
 
 #__nuxt .table-fixed-actions table tbody tr:hover td:last-child {
   background: #f8fafc !important;
 }
 
-#__nuxt.dark .table-fixed-actions table th:last-child,
-#__nuxt.dark .table-fixed-actions table td:last-child {
+html.dark #__nuxt .table-fixed-actions table th:last-child,
+html.dark #__nuxt .table-fixed-actions table td:last-child {
   background: #1e293b !important;
+  border-left: 1px solid #475569;
+  box-shadow: -4px 0 12px -3px rgba(0, 0, 0, 0.3);
 }
 
-#__nuxt.dark .table-fixed-actions table thead th:last-child {
+html.dark #__nuxt .table-fixed-actions table thead th:last-child {
   background: #0f172a !important;
+  border-left: 1px solid #334155;
 }
 
-#__nuxt.dark .table-fixed-actions table tbody tr:hover td:last-child {
+html.dark #__nuxt .table-fixed-actions table tbody tr:hover td:last-child {
   background: #334155 !important;
 }
 
@@ -387,47 +398,82 @@ body {
   color: #9a3412 !important;
 }
 
-#__nuxt.dark button[class*="bg-primary"]:not(:disabled) {
+html.dark #__nuxt button[class*="bg-primary"]:not(:disabled) {
   background-color: #3b82f6 !important;
   color: #ffffff !important;
 }
 
-#__nuxt.dark button[class*="bg-primary"]:hover:not(:disabled) {
+html.dark #__nuxt button[class*="bg-primary"]:hover:not(:disabled) {
   background-color: #2563eb !important;
 }
 
-#__nuxt.dark button[class*="text-primary"][class*="hover:bg-primary"]:not(:disabled) {
+html.dark #__nuxt button[class*="text-primary"][class*="hover:bg-primary"]:not(:disabled) {
   color: #60a5fa !important;
+  border-color: rgba(96, 165, 250, 0.3) !important;
 }
 
-#__nuxt.dark button[class*="text-primary"][class*="hover:bg-primary"]:hover:not(:disabled) {
-  background-color: #1e3a5f !important;
+html.dark #__nuxt button[class*="text-primary"][class*="hover:bg-primary"]:hover:not(:disabled) {
+  background-color: rgba(59, 130, 246, 0.2) !important;
   color: #93c5fd !important;
+  border-color: rgba(96, 165, 250, 0.5) !important;
 }
 
-#__nuxt.dark button[class*="text-red"][class*="hover:bg-red"]:not(:disabled) {
+html.dark #__nuxt button[class*="text-red"][class*="hover:bg-red"]:not(:disabled) {
   color: #f87171 !important;
+  border-color: rgba(248, 113, 113, 0.3) !important;
 }
 
-#__nuxt.dark button[class*="text-red"][class*="hover:bg-red"]:hover:not(:disabled) {
-  background-color: #450a0a !important;
+html.dark #__nuxt button[class*="text-red"][class*="hover:bg-red"]:hover:not(:disabled) {
+  background-color: rgba(239, 68, 68, 0.2) !important;
   color: #fca5a5 !important;
+  border-color: rgba(248, 113, 113, 0.5) !important;
 }
 
-#__nuxt.dark button[class*="bg-green"]:not(:disabled) {
+html.dark #__nuxt button[class*="text-green"][class*="hover:bg-green"]:not(:disabled) {
+  color: #4ade80 !important;
+  border-color: rgba(74, 222, 128, 0.3) !important;
+}
+
+html.dark #__nuxt button[class*="text-green"][class*="hover:bg-green"]:hover:not(:disabled) {
+  background-color: rgba(34, 197, 94, 0.2) !important;
+  color: #86efac !important;
+  border-color: rgba(74, 222, 128, 0.5) !important;
+}
+
+html.dark #__nuxt button[class*="bg-green"]:not(:disabled) {
   background-color: #22c55e !important;
+  color: #ffffff !important;
 }
 
-#__nuxt.dark button[class*="bg-green"]:hover:not(:disabled) {
+html.dark #__nuxt button[class*="bg-green"]:hover:not(:disabled) {
   background-color: #16a34a !important;
 }
 
-#__nuxt.dark button[class*="bg-red"]:not(:disabled) {
+html.dark #__nuxt button[class*="bg-red"]:not(:disabled) {
   background-color: #ef4444 !important;
+  color: #ffffff !important;
 }
 
-#__nuxt.dark button[class*="bg-red"]:hover:not(:disabled) {
+html.dark #__nuxt button[class*="bg-red"]:hover:not(:disabled) {
   background-color: #dc2626 !important;
+}
+
+html.dark #__nuxt button[class*="border-primary"]:not(:disabled) {
+  border-color: #60a5fa !important;
+  color: #60a5fa !important;
+}
+
+html.dark #__nuxt button[class*="border-primary"]:hover:not(:disabled) {
+  background-color: rgba(59, 130, 246, 0.2) !important;
+}
+
+html.dark #__nuxt button[class*="border-red"]:not(:disabled) {
+  border-color: #f87171 !important;
+  color: #f87171 !important;
+}
+
+html.dark #__nuxt button[class*="border-red"]:hover:not(:disabled) {
+  background-color: rgba(239, 68, 68, 0.2) !important;
 }
 
 @media (max-width: 768px) {
