@@ -900,6 +900,67 @@ body #__nuxt button:active:not(:disabled) {
   opacity: 0.6;
 }
 
+.calendar-cell.is-unavailable {
+  cursor: not-allowed;
+  background: repeating-linear-gradient(
+    45deg,
+    #f1f5f9,
+    #f1f5f9 6px,
+    #e2e8f0 6px,
+    #e2e8f0 12px
+  );
+}
+
+.calendar-cell.is-unavailable:hover {
+  background: repeating-linear-gradient(
+    45deg,
+    #f1f5f9,
+    #f1f5f9 6px,
+    #e2e8f0 6px,
+    #e2e8f0 12px
+  );
+}
+
+.calendar-cell.is-maintenance {
+  background: repeating-linear-gradient(
+    45deg,
+    #e0e7ff,
+    #e0e7ff 6px,
+    #c7d2fe 6px,
+    #c7d2fe 12px
+  );
+}
+
+.calendar-cell.is-maintenance:hover {
+  background: repeating-linear-gradient(
+    45deg,
+    #e0e7ff,
+    #e0e7ff 6px,
+    #c7d2fe 6px,
+    #c7d2fe 12px
+  );
+}
+
+.calendar-cell.is-cleaning {
+  background: repeating-linear-gradient(
+    45deg,
+    #fef9c3,
+    #fef9c3 6px,
+    #fef08a 6px,
+    #fef08a 12px
+  );
+}
+
+.calendar-cell.is-cleaning:hover {
+  background: repeating-linear-gradient(
+    45deg,
+    #fef9c3,
+    #fef9c3 6px,
+    #fef08a 6px,
+    #fef08a 12px
+  );
+}
+
 .calendar-cell.drag-over {
   background: #dcfce7 !important;
   border-color: #22c55e !important;
@@ -1089,6 +1150,66 @@ html.dark .calendar-cell.is-today {
 
 html.dark .calendar-cell.is-past {
   background: #0f172a;
+}
+
+html.dark .calendar-cell.is-unavailable {
+  background: repeating-linear-gradient(
+    45deg,
+    #1e293b,
+    #1e293b 6px,
+    #334155 6px,
+    #334155 12px
+  );
+}
+
+html.dark .calendar-cell.is-unavailable:hover {
+  background: repeating-linear-gradient(
+    45deg,
+    #1e293b,
+    #1e293b 6px,
+    #334155 6px,
+    #334155 12px
+  );
+}
+
+html.dark .calendar-cell.is-maintenance {
+  background: repeating-linear-gradient(
+    45deg,
+    #312e81,
+    #312e81 6px,
+    #3730a3 6px,
+    #3730a3 12px
+  );
+}
+
+html.dark .calendar-cell.is-maintenance:hover {
+  background: repeating-linear-gradient(
+    45deg,
+    #312e81,
+    #312e81 6px,
+    #3730a3 6px,
+    #3730a3 12px
+  );
+}
+
+html.dark .calendar-cell.is-cleaning {
+  background: repeating-linear-gradient(
+    45deg,
+    #713f12,
+    #713f12 6px,
+    #854d0e 6px,
+    #854d0e 12px
+  );
+}
+
+html.dark .calendar-cell.is-cleaning:hover {
+  background: repeating-linear-gradient(
+    45deg,
+    #713f12,
+    #713f12 6px,
+    #854d0e 6px,
+    #854d0e 12px
+  );
 }
 
 html.dark .calendar-cell.drag-over {

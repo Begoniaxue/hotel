@@ -82,7 +82,7 @@
               <div
                 v-for="date in dateRange"
                 :key="date.format('YYYY-MM-DD')"
-                :class="['calendar-cell', { 'is-today': date.isSame(dayjs(), 'day'), 'is-weekend': isWeekend(date), 'is-past': date.isBefore(dayjs(), 'day') }]"
+                :class="['calendar-cell', { 'is-today': date.isSame(dayjs(), 'day'), 'is-weekend': isWeekend(date), 'is-past': date.isBefore(dayjs(), 'day'), 'is-unavailable': room.status === 'MAINTENANCE' || room.status === 'CLEANING', 'is-maintenance': room.status === 'MAINTENANCE', 'is-cleaning': room.status === 'CLEANING' }]"
                 @click="handleCellClick(room, date)"
                 @dragover.prevent="handleDragOver($event, room, date)"
                 @drop="handleDrop($event, room, date)"
@@ -293,10 +293,12 @@ const visibleBookings = computed(() => {
 })
 
 const roomOptions = computed(() => 
-  rooms.value.map(r => ({ 
-    label: `${r.roomNo} - ${r.roomType?.name || ''} (¥${r.roomType?.price || 0}/晚)`, 
-    value: r.id 
-  }))
+  rooms.value
+    .filter(r => r.status === 'AVAILABLE')
+    .map(r => ({ 
+      label: `${r.roomNo} - ${r.roomType?.name || ''} (¥${r.roomType?.price || 0}/晚)`, 
+      value: r.id 
+    }))
 )
 
 const modalTitle = computed(() => {
@@ -386,6 +388,15 @@ const getCellRoomStatus = (room: Room, date: dayjs.Dayjs) => {
 
 const handleCellClick = (room: Room, date: dayjs.Dayjs) => {
   if (dragState.isDragging) return
+  
+  if (room.status === 'MAINTENANCE') {
+    alert(`房间 ${room.roomNo} 处于维修状态，无法预订`)
+    return
+  }
+  if (room.status === 'CLEANING') {
+    alert(`房间 ${room.roomNo} 处于清洁状态，暂时无法预订`)
+    return
+  }
   
   isCreating.value = true
   selectedBooking.value = null
@@ -515,6 +526,20 @@ const handleBookingSubmit = async () => {
   }
   if (formState.deposit < 0) {
     alert('押金不能为负数')
+    return
+  }
+  
+  const selectedRoom = rooms.value.find(r => r.id === formState.roomId)
+  if (!selectedRoom) {
+    alert('请选择有效的房间')
+    return
+  }
+  if (selectedRoom.status === 'MAINTENANCE') {
+    alert(`房间 ${selectedRoom.roomNo} 处于维修状态，无法预订`)
+    return
+  }
+  if (selectedRoom.status === 'CLEANING') {
+    alert(`房间 ${selectedRoom.roomNo} 处于清洁状态，暂时无法预订`)
     return
   }
   

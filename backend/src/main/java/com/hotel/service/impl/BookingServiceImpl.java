@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.hotel.common.PageQuery;
 import com.hotel.entity.Booking;
+import com.hotel.entity.Room;
 import com.hotel.entity.RoomType;
 import com.hotel.exception.BusinessException;
 import com.hotel.mapper.BookingMapper;
@@ -102,6 +103,17 @@ public class BookingServiceImpl implements BookingService {
 
     @Override
     public void addBooking(Booking booking) {
+        Room room = roomService.getRoomById(booking.getRoomId());
+        if (room == null) {
+            throw new BusinessException("房间不存在");
+        }
+        if ("MAINTENANCE".equals(room.getStatus())) {
+            throw new BusinessException("房间" + room.getRoomNo() + "处于维修状态，无法预订");
+        }
+        if ("CLEANING".equals(room.getStatus())) {
+            throw new BusinessException("房间" + room.getRoomNo() + "处于清洁状态，暂时无法预订");
+        }
+        
         if (checkDateConflict(booking.getRoomId(), booking.getCheckinDate(), booking.getCheckoutDate(), null)) {
             throw new BusinessException("该房间在所选时间段内已有预订");
         }
@@ -109,9 +121,7 @@ public class BookingServiceImpl implements BookingService {
         int days = (int) ChronoUnit.DAYS.between(booking.getCheckinDate(), booking.getCheckoutDate());
         booking.setDays(days);
 
-        RoomType roomType = roomTypeMapper.selectById(
-            roomService.getRoomById(booking.getRoomId()).getRoomTypeId()
-        );
+        RoomType roomType = roomTypeMapper.selectById(room.getRoomTypeId());
         if (roomType != null) {
             booking.setTotalAmount(roomType.getPrice().multiply(java.math.BigDecimal.valueOf(days)));
         }
@@ -136,6 +146,17 @@ public class BookingServiceImpl implements BookingService {
             Long roomId = booking.getRoomId() != null ? booking.getRoomId() : existBooking.getRoomId();
             LocalDate checkinDate = booking.getCheckinDate() != null ? booking.getCheckinDate() : existBooking.getCheckinDate();
             LocalDate checkoutDate = booking.getCheckoutDate() != null ? booking.getCheckoutDate() : existBooking.getCheckoutDate();
+
+            Room room = roomService.getRoomById(roomId);
+            if (room == null) {
+                throw new BusinessException("房间不存在");
+            }
+            if ("MAINTENANCE".equals(room.getStatus())) {
+                throw new BusinessException("房间" + room.getRoomNo() + "处于维修状态，无法预订");
+            }
+            if ("CLEANING".equals(room.getStatus())) {
+                throw new BusinessException("房间" + room.getRoomNo() + "处于清洁状态，暂时无法预订");
+            }
 
             if (checkDateConflict(roomId, checkinDate, checkoutDate, booking.getId())) {
                 throw new BusinessException("该房间在所选时间段内已有预订");
