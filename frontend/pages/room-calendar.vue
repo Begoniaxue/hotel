@@ -452,6 +452,22 @@ const checkConflict = async () => {
     return
   }
   
+  const checkIn = dayjs(formState.checkinDate)
+  const checkOut = dayjs(formState.checkoutDate)
+  
+  const localConflict = bookings.value.find(b => {
+    if (b.status === 'CANCELLED' || b.status === 'CHECKED_OUT') return false
+    if (b.roomId !== formState.roomId) return false
+    const bCheckin = dayjs(b.checkinDate)
+    const bCheckout = dayjs(b.checkoutDate)
+    return checkIn.isBefore(bCheckout) && checkOut.isAfter(bCheckin)
+  })
+  
+  if (localConflict) {
+    conflictWarning.value = `该房间在所选日期与预订"${localConflict.bookingNo}"冲突，请选择其他房间或调整日期`
+    return
+  }
+  
   try {
     const response = await api.get<boolean>('/bookings/check-conflict', {
       roomId: formState.roomId,
@@ -501,10 +517,22 @@ const handleBookingSubmit = async () => {
     alert('押金不能为负数')
     return
   }
-  if (conflictWarning.value) {
-    alert('该房间存在日期冲突，请调整后再提交')
+  
+  const checkIn = dayjs(formState.checkinDate)
+  const checkOut = dayjs(formState.checkoutDate)
+  const localConflict = bookings.value.find(b => {
+    if (b.status === 'CANCELLED' || b.status === 'CHECKED_OUT') return false
+    if (b.roomId !== formState.roomId) return false
+    const bCheckin = dayjs(b.checkinDate)
+    const bCheckout = dayjs(b.checkoutDate)
+    return checkIn.isBefore(bCheckout) && checkOut.isAfter(bCheckin)
+  })
+  
+  if (localConflict) {
+    alert(`该房间在所选日期与预订"${localConflict.bookingNo}"冲突，请调整后再提交`)
     return
   }
+  
   try {
     submitting.value = true
     await api.post('/bookings', formState)
