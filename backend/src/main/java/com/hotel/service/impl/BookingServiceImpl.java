@@ -82,7 +82,7 @@ public class BookingServiceImpl implements BookingService {
 
         LambdaQueryWrapper<Booking> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(Booking::getRoomId, roomId)
-               .ne(Booking::getStatus, "CANCELLED")
+               .notIn(Booking::getStatus, "CANCELLED", "CHECKED_OUT")
                .and(w -> w.lt(Booking::getCheckinDate, checkoutDate)
                           .gt(Booking::getCheckoutDate, checkinDate));
 
