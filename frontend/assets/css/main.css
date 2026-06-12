@@ -961,9 +961,44 @@ body #__nuxt button:active:not(:disabled) {
 }
 
 .booking-block.booking-status-checked_out {
-  background: linear-gradient(135deg, #bbf7d0 0%, #86efac 100%);
-  border: 1px solid #22c55e;
+  background: linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%);
+  border: 1px dashed #86efac;
   color: #166534;
+  opacity: 0.75;
+  pointer-events: none;
+}
+
+.booking-block.is-checked-out {
+  pointer-events: none;
+}
+
+.booking-block.is-checked-out:hover {
+  opacity: 1;
+}
+
+.booking-block .booking-rebook {
+  display: none;
+  position: absolute;
+  bottom: -2px;
+  right: -2px;
+  font-size: 10px;
+  background: rgba(22, 163, 74, 0.9);
+  color: white;
+  padding: 2px 8px;
+  border-radius: 3px;
+  font-weight: 600;
+  pointer-events: auto;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.booking-block.is-checked-out:hover .booking-rebook {
+  display: block;
+}
+
+.booking-block.is-checked-out .booking-guest {
+  font-size: 10px;
+  font-weight: 500;
 }
 
 .booking-block.booking-preview {

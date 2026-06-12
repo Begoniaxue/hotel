@@ -100,16 +100,19 @@
               <div
                 v-for="booking in visibleBookings"
                 :key="booking.id"
-                :class="['booking-block', `booking-status-${booking.status.toLowerCase()}`, { 'is-dragging': dragState.bookingId === booking.id }]"
+                :class="['booking-block', `booking-status-${booking.status.toLowerCase()}`, { 'is-dragging': dragState.bookingId === booking.id, 'is-checked-out': booking.status === 'CHECKED_OUT' }]"
                 :style="getBookingStyle(booking)"
-                draggable="true"
+                :draggable="booking.status === 'PENDING'"
                 @dragstart="handleDragStart($event, booking)"
                 @dragend="handleDragEnd($event)"
                 @click.stop="handleBookingClick(booking)"
               >
                 <div class="booking-guest">{{ booking.guestName }}</div>
-                <div class="booking-info">
+                <div class="booking-info" v-if="booking.status !== 'CHECKED_OUT'">
                   {{ booking.room?.roomNo }} · {{ booking.days }}晚
+                </div>
+                <div v-if="booking.status === 'CHECKED_OUT'" class="booking-rebook" @click.stop="handleRebookFromHistory(booking)">
+                  重新预订
                 </div>
               </div>
             </div>
@@ -199,6 +202,9 @@
           </UButton>
           <UButton v-if="isCreating" type="submit" :loading="submitting">
             创建预订
+          </UButton>
+          <UButton v-if="selectedBooking && selectedBooking.status === 'CHECKED_OUT'" color="green" @click="handleRebookFromDetail">
+            重新预订
           </UButton>
           <UButton v-if="selectedBooking && selectedBooking.status === 'PENDING'" color="red" variant="ghost" @click="handleCancelBooking">
             取消预订
@@ -351,10 +357,22 @@ const getBookingStyle = (booking: Booking) => {
   const left = Math.max(0, startDiff) * CELL_WIDTH
   const width = Math.min(daysSpan, dateRange.value.length - Math.max(0, startDiff)) * CELL_WIDTH
   const top = roomIndex * CELL_HEIGHT
+  
+  const isCheckedOut = booking.status === 'CHECKED_OUT'
+  
+  if (isCheckedOut) {
+    return {
+      left: `${left + 4}px`,
+      top: `${top + 2}px`,
+      width: `${Math.min(width - 8, 100)}px`,
+      height: '20px',
+      zIndex: '1'
+    }
+  }
 
   return {
-    left: `${left}px`,
-    top: `${top}px`,
+    left: `${left + 2}px`,
+    top: `${top + 3}px`,
     width: `${width - 4}px`,
     height: `${CELL_HEIGHT - 6}px`
   }
@@ -391,6 +409,11 @@ const handleCellClick = (room: Room, date: dayjs.Dayjs) => {
 }
 
 const handleBookingClick = (booking: Booking) => {
+  if (booking.status === 'CHECKED_OUT') {
+    handleRebookFromHistory(booking)
+    return
+  }
+  
   isCreating.value = false
   selectedBooking.value = booking
   
@@ -505,6 +528,58 @@ const handleCancelBooking = async () => {
   } catch (error: any) {
     console.error('取消失败:', error)
   }
+}
+
+const handleRebookFromHistory = (booking: Booking) => {
+  isCreating.value = true
+  selectedBooking.value = null
+  
+  const today = dayjs()
+  const startDate = today.isBefore(dayjs(booking.checkoutDate)) ? dayjs(booking.checkoutDate) : today
+  
+  Object.assign(formState, {
+    guestName: booking.guestName,
+    guestPhone: booking.guestPhone,
+    guestIdCard: booking.guestIdCard,
+    checkinDate: startDate.format('YYYY-MM-DD'),
+    checkoutDate: startDate.add(booking.days, 'day').format('YYYY-MM-DD'),
+    roomId: booking.roomId,
+    totalAmount: 0,
+    deposit: booking.deposit,
+    status: 'PENDING',
+    remark: ''
+  })
+  
+  conflictWarning.value = ''
+  calculateAmount()
+  bookingModalOpen.value = true
+}
+
+const handleRebookFromDetail = () => {
+  if (!selectedBooking.value) return
+  const booking = selectedBooking.value
+  
+  isCreating.value = true
+  selectedBooking.value = null
+  
+  const today = dayjs()
+  const startDate = today.isBefore(dayjs(booking.checkoutDate)) ? dayjs(booking.checkoutDate) : today
+  
+  Object.assign(formState, {
+    guestName: booking.guestName,
+    guestPhone: booking.guestPhone,
+    guestIdCard: booking.guestIdCard,
+    checkinDate: startDate.format('YYYY-MM-DD'),
+    checkoutDate: startDate.add(booking.days, 'day').format('YYYY-MM-DD'),
+    roomId: booking.roomId,
+    totalAmount: 0,
+    deposit: booking.deposit,
+    status: 'PENDING',
+    remark: ''
+  })
+  
+  conflictWarning.value = ''
+  calculateAmount()
 }
 
 const handleDragStart = (event: DragEvent, booking: Booking) => {
