@@ -63,6 +63,7 @@ const allMenuItems = [
   { path: '/room-types', label: '房型管理', icon: '🛏️', roles: ['ADMIN', 'MANAGER', 'RECEPTION'] as UserRole[] },
   { path: '/rooms', label: '房间管理', icon: '🚪', roles: ['ADMIN', 'MANAGER', 'RECEPTION', 'CLEANER'] as UserRole[] },
   { path: '/bookings', label: '预订管理', icon: '📅', roles: ['ADMIN', 'MANAGER', 'RECEPTION'] as UserRole[] },
+  { path: '/orders', label: '订单管理', icon: '📋', roles: ['ADMIN', 'MANAGER', 'RECEPTION'] as UserRole[] },
   { path: '/checkins', label: '入住登记', icon: '✅', roles: ['ADMIN', 'MANAGER', 'RECEPTION'] as UserRole[] },
   { path: '/checkouts', label: '退房结算', icon: '💰', roles: ['ADMIN', 'MANAGER', 'RECEPTION'] as UserRole[] },
   { path: '/cleaning-tasks', label: '保洁任务', icon: '🧹', roles: ['ADMIN', 'MANAGER', 'RECEPTION', 'CLEANER'] as UserRole[] },

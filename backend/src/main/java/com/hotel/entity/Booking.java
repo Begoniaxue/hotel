@@ -46,8 +46,14 @@ public class Booking {
     @TableField("status")
     private String status;
     
+    @TableField("tags")
+    private String tags;
+    
     @TableField("remark")
     private String remark;
+    
+    @TableField(exist = false)
+    private java.math.BigDecimal unitPrice;
     
     @TableField("created_by")
     private Long createdBy;
@@ -85,7 +91,11 @@ public class Booking {
     public void setDeposit(BigDecimal deposit) { this.deposit = deposit; }
     public String getStatus() { return status; }
     public void setStatus(String status) { this.status = status; }
+    public String getTags() { return tags; }
+    public void setTags(String tags) { this.tags = tags; }
     public String getRemark() { return remark; }
+    public java.math.BigDecimal getUnitPrice() { return unitPrice; }
+    public void setUnitPrice(java.math.BigDecimal unitPrice) { this.unitPrice = unitPrice; }
     public void setRemark(String remark) { this.remark = remark; }
     public Long getCreatedBy() { return createdBy; }
     public void setCreatedBy(Long createdBy) { this.createdBy = createdBy; }

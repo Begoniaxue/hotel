@@ -68,7 +68,9 @@ export interface Booking {
   totalAmount: number
   deposit: number
   status: BookingStatus
+  tags: string
   remark: string
+  unitPrice: number
   createdBy: number
   createdAt: string
   updatedAt: string

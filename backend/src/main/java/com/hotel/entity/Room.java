@@ -32,6 +32,9 @@ public class Room {
     @TableField("updated_at")
     private LocalDateTime updatedAt;
 
+    @TableField(exist = false)
+    private RoomType roomType;
+
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
     public String getRoomNo() { return roomNo; }
@@ -48,4 +51,6 @@ public class Room {
     public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
     public LocalDateTime getUpdatedAt() { return updatedAt; }
     public void setUpdatedAt(LocalDateTime updatedAt) { this.updatedAt = updatedAt; }
+    public RoomType getRoomType() { return roomType; }
+    public void setRoomType(RoomType roomType) { this.roomType = roomType; }
 }

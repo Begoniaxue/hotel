@@ -62,6 +62,7 @@ CREATE TABLE IF NOT EXISTS `bookings` (
   `total_amount` DECIMAL(10,2) NOT NULL COMMENT '总金额',
   `deposit` DECIMAL(10,2) DEFAULT 0 COMMENT '押金',
   `status` VARCHAR(20) NOT NULL DEFAULT 'PENDING' COMMENT 'PENDING-待入住, CHECKED_IN-已入住, CHECKED_OUT-已退房, CANCELLED-已取消',
+  `tags` VARCHAR(255) COMMENT '临时标签，多个标签用逗号分隔:VIP-贵宾,LONG_STAY-长租,GROUP-团队单',
   `remark` VARCHAR(255),
   `created_by` BIGINT,
   `created_at` DATETIME DEFAULT CURRENT_TIMESTAMP,
