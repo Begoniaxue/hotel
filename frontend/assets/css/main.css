@@ -659,6 +659,22 @@ body #__nuxt button:active:not(:disabled) {
   }
 }
 
+/* ========== 订单管理下拉菜单遮挡修复 ========== */
+/* 下拉菜单弹出层高 z-index，避免被 sticky 操作列遮挡 */
+body #__nuxt [data-headlessui-state="open"][role="menu"],
+body #__nuxt [data-popper-root],
+body #__nuxt [class*="popper"],
+body #__nuxt [data-headlessui-state="open"] [role="menu"],
+body .orders-tag-dropdown [role="menu"],
+body .orders-tag-dropdown [data-headlessui-state="open"] {
+  z-index: 9999 !important;
+}
+
+body [class*="headlessui-menu-items"],
+body [class*="menu-items"] {
+  z-index: 9999 !important;
+}
+
 /* ========== 房态日历样式 ========== */
 .room-calendar-page .calendar-controls {
   display: flex;

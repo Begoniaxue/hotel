@@ -71,7 +71,35 @@
           <UButton size="sm" variant="outline" @click="openNotifyModal">
             批量通知
           </UButton>
-          <UDropdown :items="tagDropdownItems" :popper="{ placement: 'bottom-end' }">
+          <UDropdown 
+            :items="tagDropdownItems" 
+            :popper="{ placement: 'bottom-end' }"
+          >
+            <template #item="{ item }">
+              <div v-if="item.separator" class="h-px bg-gray-200 my-1"></div>
+              <div 
+                v-else 
+                class="flex items-center justify-between w-full"
+                :class="{ 'opacity-50 cursor-not-allowed': item.disabled }"
+              >
+                <div class="flex items-center gap-2">
+                  <span 
+                    class="w-5 h-5 rounded flex items-center justify-center text-xs font-bold"
+                    :class="item.isRemove ? 'bg-red-100 text-red-600' : 'bg-green-100 text-green-600'"
+                  >
+                    {{ item.prefix }}
+                  </span>
+                  <UBadge 
+                    v-if="item.tagValue" 
+                    :class="item.tagClass" 
+                    size="xs"
+                  >
+                    {{ item.label }}
+                  </UBadge>
+                  <span v-else class="text-sm">{{ item.label }}</span>
+                </div>
+              </div>
+            </template>
             <UButton size="sm" variant="outline">
               批量打标
             </UButton>
@@ -136,7 +164,37 @@
         </template>
         <template #actions-data="{ row }">
           <div class="flex space-x-1">
-            <UDropdown :items="getTagActionItems(row)" :popper="{ placement: 'bottom-end' }">
+            <UDropdown 
+              :items="getTagActionItems(row)" 
+              :popper="{ placement: 'bottom-end' }"
+              class="orders-tag-dropdown"
+            >
+              <template #item="{ item }">
+                <div v-if="item.separator" class="h-px bg-gray-200 my-1"></div>
+                <div 
+                  v-else 
+                  class="flex items-center justify-between w-full"
+                  :class="{ 'opacity-50 cursor-not-allowed': item.disabled }"
+                >
+                  <div class="flex items-center gap-2">
+                    <span 
+                      v-if="item.prefix"
+                      class="w-5 h-5 rounded flex items-center justify-center text-xs font-bold shrink-0"
+                      :class="item.isRemove ? 'bg-red-100 text-red-600' : 'bg-green-100 text-green-600'"
+                    >
+                      {{ item.prefix }}
+                    </span>
+                    <UBadge 
+                      v-if="item.tagValue" 
+                      :class="item.tagClass" 
+                      size="xs"
+                    >
+                      {{ item.label }}
+                    </UBadge>
+                    <span v-else class="text-sm text-gray-600">{{ item.label }}</span>
+                  </div>
+                </div>
+              </template>
               <UButton size="sm" variant="ghost">
                 标签
               </UButton>
@@ -328,22 +386,31 @@ const isIndeterminate = computed(() => {
   return hasSelected && !isAllSelected.value
 })
 
-const tagDropdownItems = computed(() => [
-  {
-    label: '添加标签',
-    children: tagOptions.map(t => ({
+const tagDropdownItems = computed(() => {
+  const items: any[] = []
+  tagOptions.forEach(t => {
+    items.push({
       label: t.label,
+      tagValue: t.value,
+      tagClass: t.class,
+      isRemove: false,
+      prefix: '+',
       click: () => handleBatchTag(t.value, false)
-    }))
-  },
-  {
-    label: '移除标签',
-    children: tagOptions.map(t => ({
+    })
+  })
+  items.push({ separator: true })
+  tagOptions.forEach(t => {
+    items.push({
       label: t.label,
+      tagValue: t.value,
+      tagClass: t.class,
+      isRemove: true,
+      prefix: '−',
       click: () => handleBatchTag(t.value, true)
-    }))
-  }
-])
+    })
+  })
+  return items
+})
 
 const rescheduleModalOpen = ref(false)
 const rescheduleForm = reactive({
@@ -398,26 +465,44 @@ const getStatusClass = (status: BookingStatus) => {
 
 const getTagActionItems = (row: Booking) => {
   const currentTags = parseTags(row.tags)
-  return [
-    {
-      label: '添加标签',
-      children: tagOptions
-        .filter(t => !currentTags.includes(t.value))
-        .map(t => ({
-          label: t.label,
-          click: () => handleSingleTag(row.id, t.value, false)
-        }))
-    },
-    {
-      label: '移除标签',
-      children: tagOptions
-        .filter(t => currentTags.includes(t.value))
-        .map(t => ({
-          label: t.label,
-          click: () => handleSingleTag(row.id, t.value, true)
-        }))
-    }
-  ]
+  const items: any[] = []
+  const addItems = tagOptions.filter(t => !currentTags.includes(t.value))
+  const removeItems = tagOptions.filter(t => currentTags.includes(t.value))
+
+  addItems.forEach(t => {
+    items.push({
+      label: t.label,
+      tagValue: t.value,
+      tagClass: t.class,
+      isRemove: false,
+      prefix: '+',
+      click: () => handleSingleTag(row.id, t.value, false)
+    })
+  })
+
+  if (removeItems.length > 0 && addItems.length > 0) {
+    items.push({ separator: true })
+  }
+
+  removeItems.forEach(t => {
+    items.push({
+      label: t.label,
+      tagValue: t.value,
+      tagClass: t.class,
+      isRemove: true,
+      prefix: '−',
+      click: () => handleSingleTag(row.id, t.value, true)
+    })
+  })
+
+  if (items.length === 0) {
+    items.push({
+      label: currentTags.length === 3 ? '已添加全部标签' : '无可用标签',
+      disabled: true
+    })
+  }
+
+  return items
 }
 
 const toggleSelect = (id: number, checked: boolean) => {
