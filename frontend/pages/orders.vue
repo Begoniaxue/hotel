@@ -74,32 +74,8 @@
           <UDropdown 
             :items="tagDropdownItems" 
             :popper="{ placement: 'bottom-end' }"
+            teleport
           >
-            <template #item="{ item }">
-              <div v-if="item.separator" class="h-px bg-gray-200 my-1"></div>
-              <div 
-                v-else 
-                class="flex items-center justify-between w-full"
-                :class="{ 'opacity-50 cursor-not-allowed': item.disabled }"
-              >
-                <div class="flex items-center gap-2">
-                  <span 
-                    class="w-5 h-5 rounded flex items-center justify-center text-xs font-bold"
-                    :class="item.isRemove ? 'bg-red-100 text-red-600' : 'bg-green-100 text-green-600'"
-                  >
-                    {{ item.prefix }}
-                  </span>
-                  <UBadge 
-                    v-if="item.tagValue" 
-                    :class="item.tagClass" 
-                    size="xs"
-                  >
-                    {{ item.label }}
-                  </UBadge>
-                  <span v-else class="text-sm">{{ item.label }}</span>
-                </div>
-              </div>
-            </template>
             <UButton size="sm" variant="outline">
               批量打标
             </UButton>
@@ -164,41 +140,17 @@
         </template>
         <template #actions-data="{ row }">
           <div class="flex space-x-1">
-            <UDropdown 
-              :items="getTagActionItems(row)" 
-              :popper="{ placement: 'bottom-end' }"
-              class="orders-tag-dropdown"
-            >
-              <template #item="{ item }">
-                <div v-if="item.separator" class="h-px bg-gray-200 my-1"></div>
-                <div 
-                  v-else 
-                  class="flex items-center justify-between w-full"
-                  :class="{ 'opacity-50 cursor-not-allowed': item.disabled }"
+            <div class="relative">
+              <div :ref="el => setButtonRef(row.id, el as any)">
+                <UButton 
+                  size="sm" 
+                  variant="ghost"
+                  @click.stop="toggleTagDropdown(row.id)"
                 >
-                  <div class="flex items-center gap-2">
-                    <span 
-                      v-if="item.prefix"
-                      class="w-5 h-5 rounded flex items-center justify-center text-xs font-bold shrink-0"
-                      :class="item.isRemove ? 'bg-red-100 text-red-600' : 'bg-green-100 text-green-600'"
-                    >
-                      {{ item.prefix }}
-                    </span>
-                    <UBadge 
-                      v-if="item.tagValue" 
-                      :class="item.tagClass" 
-                      size="xs"
-                    >
-                      {{ item.label }}
-                    </UBadge>
-                    <span v-else class="text-sm text-gray-600">{{ item.label }}</span>
-                  </div>
-                </div>
-              </template>
-              <UButton size="sm" variant="ghost">
-                标签
-              </UButton>
-            </UDropdown>
+                  标签
+                </UButton>
+              </div>
+            </div>
             <UButton
               v-if="row.status === 'PENDING'"
               size="sm"
@@ -215,6 +167,41 @@
         暂无订单数据
       </div>
     </UCard>
+
+    <Teleport to="body">
+      <div 
+        v-if="openTagDropdownId !== null"
+        class="fixed z-[99999] orders-custom-tag-dropdown bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-600 rounded-lg shadow-xl min-w-[160px] py-2"
+        :style="dropdownStyle"
+        @click.stop
+      >
+        <template v-for="(item, idx) in currentTagMenuItems" :key="idx">
+          <div v-if="item.divider" class="h-px bg-gray-200 dark:bg-slate-600 my-1 mx-2"></div>
+          <button
+            v-else
+            class="w-full px-4 py-2 text-left text-sm hover:bg-gray-100 dark:hover:bg-slate-700 flex items-center gap-2 transition-colors"
+            :class="{ 'opacity-50 cursor-not-allowed': item.disabled }"
+            :disabled="item.disabled"
+            @click.stop="handleTagMenuItemClick(item)"
+          >
+            <span 
+              class="w-5 h-5 rounded flex items-center justify-center text-xs font-bold shrink-0"
+              :class="item.isRemove ? 'bg-red-100 text-red-600 dark:bg-red-900/30 dark:text-red-400' : 'bg-green-100 text-green-600 dark:bg-green-900/30 dark:text-green-400'"
+            >
+              {{ item.prefix }}
+            </span>
+            <span 
+              class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium"
+              :class="getTagClass(item.tagValue)"
+              v-if="item.tagValue"
+            >
+              {{ item.label }}
+            </span>
+            <span v-else class="text-gray-600 dark:text-gray-400">{{ item.label }}</span>
+          </button>
+        </template>
+      </div>
+    </Teleport>
 
     <div v-if="pagination.total > 0" class="flex justify-center mt-6">
       <UPagination
@@ -309,7 +296,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, computed, onMounted } from 'vue'
+import { ref, reactive, computed, onMounted, onUnmounted, nextTick } from 'vue'
 import type { Booking, BookingStatus, PageResult } from '~/types'
 
 const api = useApi()
@@ -318,6 +305,10 @@ const orders = ref<Booking[]>([])
 const selectedIds = ref<number[]>([])
 const currentPage = ref(1)
 const submitting = ref(false)
+
+const openTagDropdownId = ref<number | null>(null)
+const buttonRefs = ref<Map<number, HTMLElement>>(new Map())
+const dropdownStyle = ref({})
 
 const queryParams = reactive({
   keyword: '',
@@ -390,22 +381,16 @@ const tagDropdownItems = computed(() => {
   const items: any[] = []
   tagOptions.forEach(t => {
     items.push({
-      label: t.label,
-      tagValue: t.value,
-      tagClass: t.class,
-      isRemove: false,
-      prefix: '+',
+      label: `+ ${t.label}`,
       click: () => handleBatchTag(t.value, false)
     })
   })
-  items.push({ separator: true })
+  if (tagOptions.length > 0) {
+    items.push({ divider: true })
+  }
   tagOptions.forEach(t => {
     items.push({
-      label: t.label,
-      tagValue: t.value,
-      tagClass: t.class,
-      isRemove: true,
-      prefix: '−',
+      label: `− ${t.label}`,
       click: () => handleBatchTag(t.value, true)
     })
   })
@@ -471,26 +456,28 @@ const getTagActionItems = (row: Booking) => {
 
   addItems.forEach(t => {
     items.push({
-      label: t.label,
+      bookingId: row.id,
       tagValue: t.value,
-      tagClass: t.class,
-      isRemove: false,
+      label: t.label,
       prefix: '+',
+      isRemove: false,
+      tagClass: t.class,
       click: () => handleSingleTag(row.id, t.value, false)
     })
   })
 
   if (removeItems.length > 0 && addItems.length > 0) {
-    items.push({ separator: true })
+    items.push({ divider: true })
   }
 
   removeItems.forEach(t => {
     items.push({
-      label: t.label,
+      bookingId: row.id,
       tagValue: t.value,
-      tagClass: t.class,
-      isRemove: true,
+      label: t.label,
       prefix: '−',
+      isRemove: true,
+      tagClass: t.class,
       click: () => handleSingleTag(row.id, t.value, true)
     })
   })
@@ -504,6 +491,64 @@ const getTagActionItems = (row: Booking) => {
 
   return items
 }
+
+const currentTagMenuItems = computed(() => {
+  if (openTagDropdownId.value === null) return []
+  const row = orders.value.find(o => o.id === openTagDropdownId.value)
+  if (!row) return []
+  return getTagActionItems(row)
+})
+
+const setButtonRef = (id: number, el: HTMLElement | null) => {
+  if (el) {
+    buttonRefs.value.set(id, el)
+  }
+}
+
+const toggleTagDropdown = (id: number) => {
+  if (openTagDropdownId.value === id) {
+    openTagDropdownId.value = null
+    return
+  }
+  openTagDropdownId.value = id
+  nextTick(() => {
+    updateDropdownPosition(id)
+  })
+}
+
+const updateDropdownPosition = (id: number) => {
+  const button = buttonRefs.value.get(id)
+  if (!button || !(button instanceof HTMLElement)) return
+  const rect = button.getBoundingClientRect()
+  dropdownStyle.value = {
+    top: `${rect.bottom + 4}px`,
+    left: `${rect.left}px`
+  }
+}
+
+const handleTagMenuItemClick = (item: any) => {
+  if (item.disabled) return
+  if (item.click) {
+    item.click()
+  }
+  openTagDropdownId.value = null
+}
+
+const handleClickOutside = (e: MouseEvent) => {
+  if (openTagDropdownId.value === null) return
+  const target = e.target as HTMLElement
+  if (!target.closest('.orders-custom-tag-dropdown')) {
+    openTagDropdownId.value = null
+  }
+}
+
+onMounted(() => {
+  document.addEventListener('click', handleClickOutside)
+})
+
+onUnmounted(() => {
+  document.removeEventListener('click', handleClickOutside)
+})
 
 const toggleSelect = (id: number, checked: boolean) => {
   if (checked) {

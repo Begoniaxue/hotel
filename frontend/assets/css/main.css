@@ -660,19 +660,44 @@ body #__nuxt button:active:not(:disabled) {
 }
 
 /* ========== 订单管理下拉菜单遮挡修复 ========== */
-/* 下拉菜单弹出层高 z-index，避免被 sticky 操作列遮挡 */
-body #__nuxt [data-headlessui-state="open"][role="menu"],
-body #__nuxt [data-popper-root],
-body #__nuxt [class*="popper"],
-body #__nuxt [data-headlessui-state="open"] [role="menu"],
-body .orders-tag-dropdown [role="menu"],
-body .orders-tag-dropdown [data-headlessui-state="open"] {
-  z-index: 9999 !important;
+/* 降低操作列 z-index，让 teleport 到 body 的下拉菜单可以显示在上面 */
+body #__nuxt .table-fixed-actions table td:last-child,
+body #__nuxt .table-fixed-actions table th:last-child {
+  position: sticky !important;
+  right: 0 !important;
+  background: #ffffff !important;
+  z-index: 1 !important;
+  min-width: 160px;
+  width: 160px;
+  box-shadow: -4px 0 12px -3px rgba(0, 0, 0, 0.15);
+  border-left: 1px solid #e2e8f0;
+  overflow: visible !important;
 }
 
-body [class*="headlessui-menu-items"],
-body [class*="menu-items"] {
-  z-index: 9999 !important;
+body #__nuxt .table-fixed-actions table thead th:last-child {
+  background: #f1f5f9 !important;
+  z-index: 2 !important;
+  border-left: 1px solid #cbd5e1;
+}
+
+body #__nuxt .table-fixed-actions table tbody tr:hover td:last-child {
+  background: #f8fafc !important;
+}
+
+html.dark body #__nuxt .table-fixed-actions table th:last-child,
+html.dark body #__nuxt .table-fixed-actions table td:last-child {
+  background: #1e293b !important;
+  border-left: 1px solid #475569;
+  box-shadow: -4px 0 12px -3px rgba(0, 0, 0, 0.3);
+}
+
+html.dark body #__nuxt .table-fixed-actions table thead th:last-child {
+  background: #0f172a !important;
+  border-left: 1px solid #334155;
+}
+
+html.dark body #__nuxt .table-fixed-actions table tbody tr:hover td:last-child {
+  background: #334155 !important;
 }
 
 /* ========== 房态日历样式 ========== */
