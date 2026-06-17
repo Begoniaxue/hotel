@@ -71,15 +71,15 @@
           <UButton size="sm" variant="outline" @click="openNotifyModal">
             批量通知
           </UButton>
-          <UDropdown 
-            :items="tagDropdownItems" 
-            :popper="{ placement: 'bottom-end' }"
-            teleport
-          >
-            <UButton size="sm" variant="outline">
+          <div :ref="el => batchTagButtonRef = el as any">
+            <UButton 
+              size="sm" 
+              variant="outline"
+              @click.stop="toggleBatchTagDropdown"
+            >
               批量打标
             </UButton>
-          </UDropdown>
+          </div>
           <UButton size="sm" variant="ghost" @click="clearSelection">
             取消选择
           </UButton>
@@ -183,6 +183,41 @@
             :class="{ 'opacity-50 cursor-not-allowed': item.disabled }"
             :disabled="item.disabled"
             @click.stop="handleTagMenuItemClick(item)"
+          >
+            <span 
+              class="w-5 h-5 rounded flex items-center justify-center text-xs font-bold shrink-0"
+              :class="item.isRemove ? 'bg-red-100 text-red-600 dark:bg-red-900/30 dark:text-red-400' : 'bg-green-100 text-green-600 dark:bg-green-900/30 dark:text-green-400'"
+            >
+              {{ item.prefix }}
+            </span>
+            <span 
+              class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium"
+              :class="getTagClass(item.tagValue)"
+              v-if="item.tagValue"
+            >
+              {{ item.label }}
+            </span>
+            <span v-else class="text-gray-600 dark:text-gray-400">{{ item.label }}</span>
+          </button>
+        </template>
+      </div>
+    </Teleport>
+
+    <Teleport to="body">
+      <div 
+        v-if="showBatchTagDropdown"
+        class="fixed z-[99999] orders-custom-tag-dropdown bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-600 rounded-lg shadow-xl min-w-[160px] py-2"
+        :style="batchTagDropdownStyle"
+        @click.stop
+      >
+        <template v-for="(item, idx) in batchTagMenuItems" :key="idx">
+          <div v-if="item.divider" class="h-px bg-gray-200 dark:bg-slate-600 my-1 mx-2"></div>
+          <button
+            v-else
+            class="w-full px-4 py-2 text-left text-sm hover:bg-gray-100 dark:hover:bg-slate-700 flex items-center gap-2 transition-colors"
+            :class="{ 'opacity-50 cursor-not-allowed': item.disabled }"
+            :disabled="item.disabled"
+            @click.stop="handleBatchTagMenuItemClick(item)"
           >
             <span 
               class="w-5 h-5 rounded flex items-center justify-center text-xs font-bold shrink-0"
@@ -310,6 +345,10 @@ const openTagDropdownId = ref<number | null>(null)
 const buttonRefs = ref<Map<number, HTMLElement>>(new Map())
 const dropdownStyle = ref({})
 
+const showBatchTagDropdown = ref(false)
+const batchTagButtonRef = ref<HTMLElement | null>(null)
+const batchTagDropdownStyle = ref({})
+
 const queryParams = reactive({
   keyword: '',
   status: '',
@@ -381,7 +420,11 @@ const tagDropdownItems = computed(() => {
   const items: any[] = []
   tagOptions.forEach(t => {
     items.push({
-      label: `+ ${t.label}`,
+      tagValue: t.value,
+      label: t.label,
+      prefix: '+',
+      isRemove: false,
+      tagClass: t.class,
       click: () => handleBatchTag(t.value, false)
     })
   })
@@ -390,12 +433,46 @@ const tagDropdownItems = computed(() => {
   }
   tagOptions.forEach(t => {
     items.push({
-      label: `− ${t.label}`,
+      tagValue: t.value,
+      label: t.label,
+      prefix: '−',
+      isRemove: true,
+      tagClass: t.class,
       click: () => handleBatchTag(t.value, true)
     })
   })
   return items
 })
+
+const batchTagMenuItems = computed(() => {
+  return tagDropdownItems.value
+})
+
+const toggleBatchTagDropdown = () => {
+  showBatchTagDropdown.value = !showBatchTagDropdown.value
+  if (showBatchTagDropdown.value) {
+    nextTick(() => {
+      updateBatchTagDropdownPosition()
+    })
+  }
+}
+
+const updateBatchTagDropdownPosition = () => {
+  if (!batchTagButtonRef.value || !(batchTagButtonRef.value instanceof HTMLElement)) return
+  const rect = batchTagButtonRef.value.getBoundingClientRect()
+  batchTagDropdownStyle.value = {
+    top: `${rect.bottom + 4}px`,
+    left: `${rect.left}px`
+  }
+}
+
+const handleBatchTagMenuItemClick = (item: any) => {
+  if (item.disabled) return
+  if (item.click) {
+    item.click()
+  }
+  showBatchTagDropdown.value = false
+}
 
 const rescheduleModalOpen = ref(false)
 const rescheduleForm = reactive({
@@ -535,10 +612,14 @@ const handleTagMenuItemClick = (item: any) => {
 }
 
 const handleClickOutside = (e: MouseEvent) => {
-  if (openTagDropdownId.value === null) return
   const target = e.target as HTMLElement
   if (!target.closest('.orders-custom-tag-dropdown')) {
-    openTagDropdownId.value = null
+    if (openTagDropdownId.value !== null) {
+      openTagDropdownId.value = null
+    }
+    if (showBatchTagDropdown.value) {
+      showBatchTagDropdown.value = false
+    }
   }
 }
 
